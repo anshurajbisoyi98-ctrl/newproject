@@ -112,7 +112,9 @@
     <p>After that it's ₹2,500 a month for each brand, every Monday. Stop any time.</p>
     <p>The memo is advice on today's evidence, not a guarantee. It shows which ad set delivered orders are recorded against. It doesn't prove the ads caused them.</p>
   </div>
-  <form id="join" method="post">
+  <form id="join" name="memo" method="post" data-netlify="true" netlify-honeypot="company-fax">
+    <input type="hidden" name="form-name" value="memo">
+    <p hidden><label>Leave this empty <input name="company-fax" tabindex="-1" autocomplete="off"></label></p>
     <label for="name">Your name</label><input id="name" name="name" autocomplete="name" required>
     <label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" required>
     <label for="brands">How many COD brands do you run ads for?</label><input id="brands" name="cod_brands" type="number" min="1" inputmode="numeric" required>

@@ -1,6 +1,3 @@
-// OWNER: paste your form service's address here to switch the form on.
-const FORM_ADDRESS = "";
-
 const $ = id => document.getElementById(id);
 const rupees = n => "₹" + Math.floor(n).toLocaleString("en-IN");
 const x = n => n.toFixed(2) + "x";
@@ -90,10 +87,19 @@ setTimeout(() => touched || view("now"), 1400);
 // Test results: 100 parcels for every ₹100 moved
 document.querySelectorAll(".load").forEach(e => { e.innerHTML = Array.from({ length: 100 }, (_, i) => `<i${i < +e.dataset.bad ? ' class="r"' : ""}></i>`).join(""); });
 
+// The form goes to Netlify, which hosts this page
 const form = $("join");
-if (FORM_ADDRESS) form.action = FORM_ADDRESS;
-else {
-  $("send").disabled = true;
-  $("status").textContent = "This form isn't connected yet, so it can't take entries.";
-  form.addEventListener("submit", e => e.preventDefault());
-}
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  const button = $("send"), status = $("status");
+  button.disabled = true; button.textContent = "Sending";
+  try {
+    const reply = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(new FormData(form)).toString() });
+    if (!reply.ok) throw new Error(reply.status);
+    form.reset(); button.textContent = "Sent";
+    status.textContent = "Thanks, your request is in. You'll get a reply by email.";
+  } catch {
+    button.disabled = false; button.textContent = "Try again";
+    status.textContent = "That didn't go through. What you typed is still here, so check your connection and try again.";
+  }
+});
