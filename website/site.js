@@ -36,6 +36,8 @@ function show() {
   const memo = decide(rules), words = { move: "Move now", wait: "Wait", skip: "Don't add" };
   $("top1").textContent = memo.top;
   $("top2").textContent = memo.second;
+  $("moves").style.transform = `scaleX(${(rules.budget - memo.left) / rules.budget})`;
+  chart(memo.rows, rules.limit);
   const order = { move: 0, wait: 1, skip: 2 };
   $("rows").innerHTML = memo.rows.sort((a, b) => order[a.verdict] - order[b.verdict] || b.amount - a.amount).map(r => `
     <tr class="row"><td><strong>${r.name}</strong></td><td class="n" data-l="Meta says">${x(r.meta)}</td>
@@ -43,6 +45,27 @@ function show() {
     <td data-l="Verdict"><span class="v ${r.verdict}">${words[r.verdict]}</span></td><td class="n" data-l="Amount">${rupees(r.amount)}</td></tr>
     <tr class="why"><td colspan="6">${r.why}</td></tr>`).join("");
 }
+
+// Each ad set's range from worst to best, against the client's limit
+const LOW = 1.4, HIGH = 3.3, across = n => (n - LOW) / (HIGH - LOW) * 100 + "%";
+document.querySelectorAll(".scale span").forEach(e => { e.style.left = across(+e.style.getPropertyValue("--x")); });
+function chart(rows, limit) {
+  if (!$("lanes").children.length) $("lanes").innerHTML = DEMO.adSets.map(a => `<div class="lane"><p>${a.name}</p><div>
+    <i class="range" style="left:${across(a.worst)};right:calc(100% - ${across(a.best)})"></i><i class="dot" style="left:${across(a.estimate)}"></i>
+    <i class="claim" style="left:${across(a.meta)}"></i><span${a.meta > 2.8 ? ' class="before"' : ""} style="left:${across(a.meta)}">Meta ${x(a.meta)}</span></div></div>`).join("");
+  DEMO.adSets.forEach((a, i) => { $("lanes").children[i].className = "lane " + rows.find(r => r.name === a.name).verdict; });
+  $("line").style.left = across(limit);
+  $("line").firstChild.textContent = `Limit ${x(limit)}`;
+}
+// Dragging anywhere on the chart moves the limit, like the slider does
+function drag(e) {
+  const box = $("lanes").getBoundingClientRect();
+  $("limit").value = LOW + (e.clientX - box.left) / box.width * (HIGH - LOW);
+  show();
+}
+$("chart").addEventListener("pointerdown", e => { $("chart").setPointerCapture(e.pointerId); drag(e); });
+$("chart").addEventListener("pointermove", e => { if ($("chart").hasPointerCapture(e.pointerId)) drag(e); });
+
 $("controls").addEventListener("input", show);
 $("controls").addEventListener("reset", () => setTimeout(show));
 show();
@@ -63,6 +86,9 @@ let touched = false;
 views.forEach(b => b.addEventListener("click", () => { touched = true; view(b.dataset.view); }));
 view("meta");
 setTimeout(() => touched || view("now"), 1400);
+
+// Test results: 100 parcels for every ₹100 moved
+document.querySelectorAll(".load").forEach(e => { e.innerHTML = Array.from({ length: 100 }, (_, i) => `<i${i < +e.dataset.bad ? ' class="r"' : ""}></i>`).join(""); });
 
 const form = $("join");
 if (FORM_ADDRESS) form.action = FORM_ADDRESS;
