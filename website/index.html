@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..800&display=swap">
 <link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add("has3d")</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -22,22 +23,28 @@
   <nav aria-label="Page"><a href="#demo">Try it</a><a href="#how">How it works</a><a href="#price">Price</a></nav>
 </header>
 <main id="main">
-<section class="wrap hero">
-  <h1>Meta says 3.10x. <span>Your doorstep says 1.86x.</span></h1>
-  <p class="lede">Meta counts a cash-on-delivery order as a sale even when it comes back. Every Monday, get one page that counts what was delivered and says how much budget to move now, and what should wait.</p>
-  <p class="acts"><a class="btn" href="#join">Get a free first memo</a><a class="quiet" href="#demo">Try the live demo</a></p>
-
-  <div class="parcels">
+<div class="story" id="story">
+  <div class="track" aria-hidden="true"><div class="stage"><canvas id="scene"></canvas><p id="tip" hidden></p></div></div>
+  <section class="chapter hero"><div class="wrap"><div class="say">
+    <h1>Meta says 3.10x. <span>Your doorstep says 1.86x.</span></h1>
+    <p class="lede">Meta counts a cash-on-delivery order as a sale even when it comes back. Every Monday, get one page that says how much budget to move now, and what should wait.</p>
+    <p class="acts"><a class="btn" href="#join">Get a free first memo</a><a class="quiet" href="#demo">Try the live demo</a></p>
+    <p class="fine invented">These are 124 orders from one ad set of an invented brand: ₹40,000 spent, ₹1,000 an order. Scroll to see where they end up.</p>
+  </div></div></section>
+  <section class="chapter"><div class="wrap"><div class="say"><h2>48 reached the door.</h2><p>Delivered and paid for. This is the only money you can count today.</p><p class="fine phone">Sample data from an invented brand: 124 orders of ₹1,000, from ₹40,000 of ads.</p></div></div></section>
+  <section class="chapter"><div class="wrap"><div class="say"><h2>32 came back.</h2><p>Meta still counts each one as a ₹1,000 sale. That's ₹32,000 that never arrived.</p></div></div></section>
+  <section class="chapter"><div class="wrap"><div class="say"><h2>44 are still on the road.</h2><p>If they come back at the same rate, this ad set ends at 1.86x. If they go badly, 1.78x. The client's rule is 2x, so the memo says wait, and gives the date to look again.</p></div></div></section>
+  <section class="chapter"><div class="wrap"><div class="say"><h2>A week later, it settled at 1.85x.</h2><p>18 of those 44 came back too. Waiting kept ₹18,000 out of an ad set that missed its limit.</p></div></div></section>
+  <div class="wrap parcels flat">
     <div class="views" role="group" aria-label="Show this ad set's 124 orders">
       <button type="button" data-view="meta" aria-pressed="true">What Meta counts</button>
       <button type="button" data-view="now" aria-pressed="false">By 30 October</button>
       <button type="button" data-view="later" aria-pressed="false">A week later</button>
     </div>
     <div id="field" class="field" aria-hidden="true"></div>
-    <p id="count" class="count" aria-live="polite">124 sales. ROAS 3.10x.</p>
-    <p class="fine">One square is one order. This is ad set A from the sample below: ₹40,000 spent, ₹1,000 an order. Delivered ROAS expects orders in transit to come back at the same rate as the rest. The brand and its orders are invented.</p>
+    <p id="count" class="count" aria-live="polite"></p>
   </div>
-</section>
+</div>
 </main>
 </div>
 
@@ -107,5 +114,6 @@
 <footer class="wrap"><p>Doorstep ROAS</p></footer>
 <script src="demo-data.js"></script>
 <script src="site.js"></script>
+<script src="scene.js" onerror="document.documentElement.classList.remove('has3d')"></script>
 </body>
 </html>

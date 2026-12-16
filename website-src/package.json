@@ -1,0 +1,12 @@
+{
+  "name": "doorstep-website",
+  "private": true,
+  "description": "Source of the 3D opening. npm install, then npm run build writes ../website/scene.js",
+  "scripts": {
+    "build": "esbuild scene.js --bundle --minify --format=iife --target=es2020 --outfile=../website/scene.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.187.0"
+  }
+}

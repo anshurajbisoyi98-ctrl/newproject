@@ -13,3 +13,4 @@ code/evaluation/*.md
 CLAUDE.md
 PROGRESS.md
 sales/
+node_modules/
