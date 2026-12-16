@@ -31,7 +31,7 @@ All files are CSV, in INR or USD. If a column has another name, the tool asks yo
 
 **Orders must say which ad set they came from.** The tool looks for an ad set column you choose, then for `utm_content`, `utm_term`, `utm_campaign` or the ad set ID in Shopify's `Note Attributes` and `Tags`. It matches on ID, then on the exact name, and never guesses. An ad set with too few matched orders waits. If nothing matches, the memo gives an account-wide estimate, moves no money and shows how to set up the tags.
 
-**The client's rules.** Paste their message. With a Gemini or Groq key in `.env` (see `.env.example`), a model fills in the form, and code drops any rule whose quote or number isn't in the message. Without a key, you fill in the same form. You check the rules either way. Only the message and the ad set names are sent.
+**The client's rules.** Paste their message. With a Groq, Gemini or NVIDIA key in `.env` (see `.env.example`), a model fills in the form, and code drops any rule whose quote or number isn't in the message. Without a key, you fill in the same form. You check the rules either way. Only the message and the ad set names are sent.
 
 **Next week,** upload the record you downloaded under *Check an old memo*, with the same orders exported again, to see how they turned out.
 
@@ -64,7 +64,7 @@ A single-prompt model hasn't been compared yet. With a key in `.env`, run `memo_
 
 - It shows which ad set orders are recorded against. It doesn't prove the ads caused them.
 - It assumes the next rupee performs like the last one.
-- Reading a client's note with a live model hasn't been tested, only with stand-in answers.
+- Reading a client's note with a live model has only been tried on seven short invented notes. Check the rules it fills in.
 - Files are held in memory for an hour. Names, phones, emails and addresses are dropped as a file is read.
 
 ## Checks

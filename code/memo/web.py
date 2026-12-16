@@ -68,7 +68,7 @@ def create_app(client=None):
 
     def has_key():
         m = model()
-        return any(m.available(provider) for provider, _ in m.roles["text"])
+        return any(m.available(provider) for provider, _ in notes.READERS)
 
     def keep(item):
         now = time.time()

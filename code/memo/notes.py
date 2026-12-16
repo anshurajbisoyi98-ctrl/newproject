@@ -1,11 +1,17 @@
 """Reads the client's note into rules. The model proposes; code drops any rule the note doesn't support."""
 import json
 import re
+import threading
 from fractions import Fraction
 from pathlib import Path
 
 from agent.interpret import B, S, arr, obj, opt, plain
+from agent.llm import ModelError
 
+# Someone is waiting on the page, so these are models that answer in seconds, fastest first
+READERS = [("groq", "openai/gpt-oss-120b"), ("gemini", "gemini-3.5-flash-lite"),
+           ("nvidia", "nvidia/nemotron-3.5-super-vl-120b-a12b")]
+WAIT_SECONDS = 30
 PROMPT = Path(__file__).resolve().parents[1] / "prompts/memo_rules.md"
 SCHEMA = obj(
     limit=opt(obj(metric={"type": "string", "enum": ["roas", "cost_per_order", "cost_per_lead"]}, value=S, quote=S)),
@@ -82,5 +88,19 @@ def read_note(client, note, names, budget=None):
     """Only the note and the ad set names are sent. Raises agent.llm.ModelError when no model can answer."""
     user = json.dumps({"note": note, "ad_sets": names}, ensure_ascii=False)
     # generate() and not json(), which would save the client's words in the disk cache
-    found, _ = client.generate("text", PROMPT.read_text(encoding="utf-8"), user, SCHEMA, max_tokens=2500)
-    return check(found, note, names, budget)
+    client.roles["note"] = READERS
+    answer = []
+
+    def call():
+        try:
+            answer.append(client.generate("note", PROMPT.read_text(encoding="utf-8"), user, SCHEMA, max_tokens=2500)[0])
+        except Exception as e:  # handed to the page below, which falls back to the form
+            answer.append(e)
+    worker = threading.Thread(target=call, daemon=True)
+    worker.start()
+    worker.join(WAIT_SECONDS)
+    if not answer:
+        raise ModelError("no answer in time")
+    if isinstance(answer[0], Exception):
+        raise answer[0]
+    return check(answer[0], note, names, budget)

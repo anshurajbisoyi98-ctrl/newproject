@@ -2,6 +2,7 @@
 import io
 import json
 import sys
+import threading
 from pathlib import Path
 
 import pytest
@@ -18,10 +19,8 @@ COD = ROOT / "samples/cod"
 
 class Model:
     """Stands in for agent.llm.Client and keeps what it was sent."""
-    roles = {"text": [("fake", "fake")]}
-
     def __init__(self, answer=None):
-        self.answer, self.sent = answer, []
+        self.answer, self.sent, self.roles = answer, [], {}
 
     def available(self, provider):
         return self.answer is not None
@@ -69,6 +68,14 @@ def test_lead_sample():
 def test_no_key_falls_back_to_the_form():
     r = upload(page(), note="Nothing below 2x")
     assert r.status_code == 200 and "no API key" in r.get_data(as_text=True).replace("There&#39;s ", "")
+
+
+def test_a_stalled_model_does_not_hold_up_the_page(monkeypatch):
+    monkeypatch.setattr(notes, "WAIT_SECONDS", 0.05)
+    model = Model(NO_RULES)
+    model.generate = lambda *a, **k: threading.Event().wait(5)
+    r = upload(page(model), note="Nothing below 2x")
+    assert r.status_code == 200 and "Enter its rules below" in r.get_data(as_text=True)
 
 
 def test_only_the_note_and_ad_set_names_reach_the_model():

@@ -2,7 +2,7 @@
 
     python3 code/evaluation/memo_score.py            # the engine and two spreadsheet habits, no model
     python3 code/evaluation/memo_score.py --first    # the first 40 held-out cases, which led to the slow-returns rule
-    python3 code/evaluation/memo_score.py --model    # also a single-prompt model, if .env holds a key
+    python3 code/evaluation/memo_score.py --model    # also a single-prompt model on 40 cases, if .env holds a key
 
 The engine gets each case's rules in structured form, as if entered in the page's form. The model gets the client's
 note and the raw files. Reading the note is therefore not part of the engine's score.
@@ -10,6 +10,7 @@ note and the raw files. Reading the note is therefore not part of the engine's s
 import argparse
 import json
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from fractions import Fraction as F
 from pathlib import Path
@@ -98,7 +99,8 @@ def report(name, cases, plans):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--model", action="store_true")
+    p.add_argument("--model", nargs="?", const="text", choices=["text", "review", "nvidia"],
+                   help="the model role to compare: text (default), review (the largest NVIDIA model) or nvidia (the faster one)")
     p.add_argument("--first", action="store_true")
     args = p.parse_args()
     cases = json.loads(HELD_OUT.read_text(encoding="utf-8")) if args.first else [make(s) for s in SECOND]
@@ -118,9 +120,23 @@ def main():
         if not env.exists() or not any(line.partition("=")[2].strip() for line in env.read_text().splitlines()
                                        if "API_KEY" in line and not line.startswith("#")):
             sys.exit("\nThe single-prompt model was not run: .env has no key.")
-        from agent.llm import Client
+        from agent.llm import Client, ModelError
         client = Client(cap_usd=2)
-        report("Single-prompt model, first 40", cases[:40], [ask(client, c) for c in cases[:40]])
+        client.roles["text"] = client.roles["write"][:1] if args.model == "nvidia" else client.roles[args.model]
+
+        def attempt(case):
+            try:
+                return ask(client, case)
+            except ModelError as e:
+                return print(f"{case['id']}: no answer ({str(e)[-160:]})", file=sys.stderr)
+        with ThreadPoolExecutor(4) as pool:
+            plans = list(pool.map(attempt, cases[:40]))
+        done = [i for i, plan in enumerate(plans) if plan is not None]
+        if not done:
+            sys.exit("\nThe model answered none of the cases.")
+        print(f"\nThe model answered {len(done)} of 40 cases. On those same cases:\n")
+        report("Single-prompt model", [cases[i] for i in done], [plans[i] for i in done])
+        report("This engine", [cases[i] for i in done], [{n: v for n, (_, v) in answers[i][0].items()} for i in done])
         print(f"\nModel: {', '.join(sorted({c['model'] for c in client.calls}))}. Cost ${client.spent:.3f}.")
     else:
         print("\nThe single-prompt model was not run. Use --model with a key in .env.")
