@@ -1,6 +1,7 @@
-"""Scores the memo on the 40 held-out cases, where the final fate of every order is known.
+"""Scores the memo on generated cases, where the final fate of every order is known.
 
     python3 code/evaluation/memo_score.py            # the engine and two spreadsheet habits, no model
+    python3 code/evaluation/memo_score.py --first    # the first 40 held-out cases, which led to the slow-returns rule
     python3 code/evaluation/memo_score.py --model    # also a single-prompt model, if .env holds a key
 
 The engine gets each case's rules in structured form, as if entered in the page's form. The model gets the client's
@@ -15,8 +16,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "code"))
-from memo_cases import HELD_OUT  # noqa: E402
+from memo_cases import HELD_OUT, make  # noqa: E402
 from memo_check import engine, expected, rows  # noqa: E402
+
+SECOND = range(20001, 20201)  # not run until the slow-returns rule was committed
 
 PROMPT = """You help a media buyer place the ad budget they have left. You get a client's note, today's date, the days the
 budget has to last, and CSV exports. Orders in transit may still come back. Decide how many whole rupees each ad set gets
@@ -96,13 +99,18 @@ def report(name, cases, plans):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--model", action="store_true")
+    p.add_argument("--first", action="store_true")
     args = p.parse_args()
-    cases = json.loads(HELD_OUT.read_text(encoding="utf-8"))
+    cases = json.loads(HELD_OUT.read_text(encoding="utf-8")) if args.first else [make(s) for s in SECOND]
     answers = [engine(c) for c in cases]
     print(f"Independent checker agrees on {sum(a == expected(c) for a, c in zip(answers, cases))} of {len(cases)} cases.\n")
     print("| Method | Rupees moved | Went to ad sets that finally miss the limit | Cases where that happened "
           "| Share of the good money it found | Cases breaking a rule |\n|---|---|---|---|---|---|")
     ours = report("This engine", cases, [{n: v for n, (_, v) in a[0].items()} for a in answers])
+    from memo import config
+    usual, config.SLOWER_DAYS = config.SLOWER_DAYS, 10 ** 6
+    report("This engine without the slow-returns rule", cases, [{n: v for n, (_, v) in engine(c)[0].items()} for c in cases])
+    config.SLOWER_DAYS = usual
     report("Trust Meta's numbers", cases, [habit(c, False) for c in cases])
     report("Count settled orders only", cases, [habit(c, True) for c in cases])
     if args.model:
@@ -112,12 +120,12 @@ def main():
             sys.exit("\nThe single-prompt model was not run: .env has no key.")
         from agent.llm import Client
         client = Client(cap_usd=2)
-        report("Single-prompt model", cases, [ask(client, c) for c in cases])
+        report("Single-prompt model, first 40", cases[:40], [ask(client, c) for c in cases[:40]])
         print(f"\nModel: {', '.join(sorted({c['model'] for c in client.calls}))}. Cost ${client.spent:.3f}.")
     else:
         print("\nThe single-prompt model was not run. Use --model with a key in .env.")
     misses = [(c["id"], m["to_bad"], m["moved"]) for c, m in zip(cases, ours) if m["to_bad"]]
-    print("\nWhere the engine moved money to an ad set that finally missed the limit:", misses or "nowhere")
+    print(f"\nCases where the engine moved money to an ad set that finally missed the limit: {len(misses)}", *misses[:8])
 
 
 if __name__ == "__main__":

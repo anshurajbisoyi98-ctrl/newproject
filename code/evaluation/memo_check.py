@@ -34,31 +34,43 @@ def expected(case):
     """{ad set: (verdict, amount)} and what waits."""
     today, files = date.fromisoformat(case["as_of"]), case["files"]
     leads = "leads" in files
-    fate = {}
+    fate, seen_on = {}, {}
     for r in rows(files["leads" if leads else "courier"]):
         seen = r["Reviewed on" if leads else "Status date"]
         word = r["Lead status" if leads else "Delivery status"]
         known = seen and date.fromisoformat(seen) <= today
+        seen_on[r["Lead ID" if leads else "Order number"]] = date.fromisoformat(seen) if known else None
         fate[r["Lead ID" if leads else "Order number"]] = \
             {"Delivered": 1, "Qualified": 1, "RTO Delivered": 0, "Not qualified": 0}.get(word) if known else None
-    book = {}
+    book, waits = {}, {0: [], 1: []}
     for r in rows(files["leads" if leads else "orders"]):
-        book.setdefault(r["Ad set name"], []).append(
-            (fate[r["Lead ID" if leads else "Order number"]], 1 if leads else F(r["Total"])))
+        key, day = r["Lead ID" if leads else "Order number"], date.fromisoformat(r["Lead date" if leads else "Order date"])
+        book.setdefault(r["Ad set name"], []).append((fate[key], 1 if leads else F(r["Total"]), day))
+        if fate[key] is not None:
+            waits[fate[key]].append((seen_on[key] - day).days)
+    mean = lambda x: F(sum(x), len(x))
+    late = None  # orders placed up to this day have had time to come back, when returns are the slow ones
+    if len(waits[0]) >= 5 and len(waits[1]) >= 5 and mean(waits[0]) - mean(waits[1]) > 1:
+        nth = -(-9 * len(waits[0]) // 10)
+        late = today - timedelta(days=sorted(waits[0])[nth - 1])
     limit, budget = F(str(case["limit"])), F(case["budget"])
     any_matched, funded, out = any(book.get(m["Ad set name"]) for m in rows(files["meta"])), [], {}
     for m in rows(files["meta"]):
         name, spend = m["Ad set name"], F(m["Amount spent (INR)"])
         mine = book.get(name, [])
-        won, lost = [v for f, v in mine if f == 1], [v for f, v in mine if f == 0]
-        waiting = [v for f, v in mine if f is None]
+        won, lost = [v for f, v, _ in mine if f == 1], [v for f, v, _ in mine if f == 0]
+        waiting = [v for f, v, _ in mine if f is None]
         out[name] = ["wait", 0]
         if not any_matched or 10 * len(mine) < 6 * int(m["Results"]) or not won + lost:
             continue
         result = lambda rate: (lambda good: (spend / good if leads else good / spend) if good else None)(
             sum(won) + sum(waiting) * (1 - rate))
         meets = lambda r: r is not None and (r <= limit if leads else r >= limit)
-        worst = result(F(quantile(len(lost), len(won))) if waiting else 0)
+        high = quantile(len(lost), len(won)) if waiting else 0
+        if waiting and late:
+            old = [f for f, _, d in mine if d <= late]
+            high = max(high, quantile(old.count(0), old.count(1)))
+        worst = result(F(high))
         if not meets(result(0)):
             out[name][0] = "skip"
             continue

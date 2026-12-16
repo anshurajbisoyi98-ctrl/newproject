@@ -102,8 +102,10 @@ def assumptions(case, plan):
            f"{plan['days_left']} days.",
            f"Estimate: {noun} {open_} are {lost} at the same rate as the settled ones.",
            f"Worst case: they are {lost} at a rate we'd expect to be exceeded only {100 - config.CONFIDENCE * 100:.0f}% of the "
-           "time, given how many have settled. If bad ones take longer to settle than good ones, the true rate can be "
-           "higher than this.",
+           "time, given how many have settled. " + (
+               f"In your file, {noun} that end up {lost} take longer to settle, so this also checks the ones placed by "
+               f"{day(plan['old_enough'])} and uses their rate if it's worse." if plan["old_enough"] else
+               f"If {noun} that end up {lost} take longer to settle, the true rate can be higher than this."),
            f"Full funding needs {rules.min_settled} settled {noun}. Smaller ad sets share at most "
            f"{float(config.TEST_SHARE):.0%} of the budget as tests.",
            f"An ad set is judged only when the file accounts for {float(config.MIN_MATCHED):.0%} of the results Meta reports.",

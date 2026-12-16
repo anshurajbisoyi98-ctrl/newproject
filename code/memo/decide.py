@@ -68,10 +68,31 @@ def tally(orders):
     return {**groups, "value": {s: sum((o.value or 0 for o in g), Fraction(0)) for s, g in groups.items()}}
 
 
-def cases_for(metric, spend, t):
-    """Estimate, worst and best result, with pending orders lost at the settled, cautious and zero rate."""
+def slow_losses(case):
+    """Days a loss takes to show, if this file shows losses settling later than good results. Otherwise None.
+
+    When they do, the newest settled orders are mostly the good ones, and their loss rate looks too low.
+    """
+    days = {s: sorted((o.status_date - o.placed).days for o in case.orders if o.status == s and o.status_date)
+            for s in ("lost", "delivered")}
+    lost, good = days["lost"], days["delivered"]
+    if min(len(lost), len(good)) < config.SETTLE_SAMPLE:
+        return None
+    if Fraction(sum(lost), len(lost)) <= Fraction(sum(good), len(good)) + config.SLOWER_DAYS:
+        return None
+    return lost[ceil(0.9 * len(lost)) - 1]
+
+
+def cases_for(metric, spend, t, old_enough=None):
+    """Estimate, worst and best result, with pending orders lost at the settled, cautious and zero rate.
+
+    old_enough: the last order date whose losses have had time to show. The worst case uses those orders' rate if higher.
+    """
     good, bad, open_ = (len(t[s]) for s in ("delivered", "lost", "pending"))
     rates = {"estimate": Fraction(bad, good + bad), "worst": worst_loss_rate(bad, good), "best": Fraction(0)}
+    if old_enough:
+        old_bad, old_good = (sum(o.placed <= old_enough for o in t[s]) for s in ("lost", "delivered"))
+        rates["worst"] = max(rates["worst"], worst_loss_rate(old_bad, old_good))
     if not open_:
         rates["worst"] = rates["estimate"]
     return rates, {name: score(metric, spend, good + open_ * (1 - r),
@@ -94,6 +115,8 @@ def decide(case, rules, budget, days_left, settle_days=None):
     """One result per ad set plus the split. Amounts are whole rupees or dollars, rounded down."""
     metric, limit = pick_metric(case, rules), rules.limit
     window, window_from = settle_window(case, settle_days)
+    slow = slow_losses(case)
+    old_enough = case.as_of - timedelta(days=slow) if slow is not None else None
     next_file = case.as_of + timedelta(days=config.NEXT_FILE_DAYS)
     matched = [o for o in case.orders if o.ad_set]
     no_values = metric == "roas" and any(o.value is None for o in matched or case.orders)
@@ -112,7 +135,7 @@ def decide(case, rules, budget, days_left, settle_days=None):
             r["verdict"], r["why"], r["check"] = "wait", "no_match", next_file
             if a.results and everyone["delivered"] + everyone["lost"]:
                 r["blended"] = True
-                r["rates"], whole = cases_for(metric, a.spend, everyone)
+                r["rates"], whole = cases_for(metric, a.spend, everyone, old_enough)
                 average = sum(everyone["value"].values()) / len(case.orders)
                 r["results"] = {k: score(metric, a.spend, a.results * (1 - rate), a.results * average * (1 - rate))
                                 for k, rate in r["rates"].items()}
@@ -124,7 +147,7 @@ def decide(case, rules, budget, days_left, settle_days=None):
             r["verdict"], r["why"] = "wait", "none_settled"
             r["check"] = check_date(case, t["pending"], window)
             continue
-        r["rates"], r["results"] = cases_for(metric, a.spend, t)
+        r["rates"], r["results"] = cases_for(metric, a.spend, t, old_enough)
         if not clears(metric, r["results"]["best"], limit) or r["results"]["worst"] is None:
             r["verdict"], r["why"] = "skip", "best_misses"
         elif not clears(metric, r["results"]["worst"], limit):
@@ -157,4 +180,4 @@ def decide(case, rules, budget, days_left, settle_days=None):
     waiting = [r["check"] for r in rows if r["check"] and r["verdict"] == "wait"]
     return {"metric": metric, "limit": limit, "rows": rows, "ranked": ranked, "budget": Fraction(budget),
             "moved": Fraction(budget) - left, "waits": left, "window": window, "window_from": window_from,
-            "check": min(waiting) if waiting else next_file, "days_left": days_left, "rules": rules}
+            "check": min(waiting) if waiting else next_file, "old_enough": old_enough, "days_left": days_left, "rules": rules}

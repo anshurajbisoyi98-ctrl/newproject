@@ -186,3 +186,17 @@ def test_meta_report_past_the_snapshot_is_refused():
 def test_day_first_dates():
     case, _ = small(["1,25/10/2026,1000,X,Delivered,28/10/2026"])
     assert case.orders[0].placed == date(2026, 10, 25) and case.orders[0].status_date == date(2026, 10, 28)
+
+
+def test_slow_returns_make_the_worst_case_worse():
+    def plan(days_to_return):
+        # Ten early orders, half returned; thirty newer ones where only good news has arrived; ten still open
+        lines = [f"{n},2026-10-21,1000,X,{'RTO Delivered' if n % 2 else 'Delivered'},"
+                 f"2026-10-{21 + (days_to_return if n % 2 else 2)}" for n in range(10)]
+        lines += [f"{n},2026-10-25,1000,X,Delivered,2026-10-27" for n in range(10, 40)]
+        return small(lines + [f"{n},2026-10-29,1000,X,In Transit,2026-10-29" for n in range(40, 50)])[1]
+    slow, even = plan(8), plan(2)
+    assert slow["old_enough"] == date(2026, 10, 22) and even["old_enough"] is None
+    assert slow["rows"][0]["results"]["worst"] < even["rows"][0]["results"]["worst"]
+    assert slow["rows"][0]["rates"]["worst"] == worst_loss_rate(5, 5)
+    assert slow["rows"][0]["results"]["estimate"] == even["rows"][0]["results"]["estimate"]
