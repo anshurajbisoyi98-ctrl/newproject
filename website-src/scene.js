@@ -259,7 +259,7 @@ function start() {
   let wide = true, reach = 1, size = [0, 0], shift = [0, 0, 0]; // sideways, down at the opening, down after it
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
-    size = [w, h]; wide = w > 860;
+    size = [w, h]; wide = w > 860 || w / h > 1.3; // the same rule as in style.css
     renderer.setPixelRatio(Math.min(devicePixelRatio, wide ? 1.75 : 1.5)); renderer.setSize(w, h, false);
     camera.aspect = w / h; reach = Math.max(1.25, 0.9 / camera.aspect);
     if (wide) { // the house takes the room to the right of the text; its half width is 0.465 of the height

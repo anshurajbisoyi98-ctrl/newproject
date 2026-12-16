@@ -70,7 +70,7 @@ html:not(.has3d) .story{padding-bottom:64px}
 .controls output{color:var(--cloth);font-weight:750}
 .controls input[type=range]{width:100%;margin:0 0 26px;height:28px;cursor:pointer}
 .controls .tick{display:flex;gap:10px;align-items:baseline;font-weight:400;cursor:pointer}.tick input{width:17px;height:17px;flex:none;transform:translateY(2px)}
-@media(min-width:821px){.controls{position:sticky;top:32px}.memo tr>:nth-child(5){padding-left:18px}}
+@media(min-width:861px){.controls{position:sticky;top:32px}.memo tr>:nth-child(5){padding-left:18px}}
 .reset{font:inherit;font-size:16px;background:none;border:0;padding:8px 0;margin-top:10px;color:var(--cloth);text-decoration:underline;text-underline-offset:.22em;cursor:pointer}
 .memo{background:var(--sheet);color:var(--ink);padding:clamp(20px,3vw,42px);border-radius:2px;box-shadow:0 30px 60px -24px rgb(0 0 0/.6);min-height:640px}
 .split{height:12px;background:var(--mari);overflow:hidden;margin-bottom:26px}.split i{display:block;height:100%;background:var(--ink);box-shadow:2px 0 0 #fff;transform-origin:left;transition:transform .25s var(--ease)}
@@ -111,13 +111,13 @@ dt{font-weight:750;font-stretch:88%;font-size:clamp(26px,3vw,38px);line-height:1
 #join .fine{margin:14px 0 0}
 footer{display:flex;justify-content:space-between;padding-block:26px;color:var(--soft)}footer p{margin:0}
 
-@media(max-width:860px){
+@media(max-width:860px) and (max-aspect-ratio:13/10){
   .chapter,.chapter+.chapter{align-items:flex-start;padding-top:92px}.chapter+.chapter{min-height:130svh;padding-top:24svh}
   .say,.hero .say{max-width:none}.hero .fine,.hero .quiet{display:none}#tally .wrap{grid-template-columns:1fr;gap:10px}#tally p{display:flex;align-items:baseline;gap:12px}#tally b{margin:0}#ticks{height:16px;gap:1px;margin-bottom:6px}#counts{font-size:15px}.phone{display:block}
   .say .lede{margin:14px 0 16px;line-height:1.38}.hero .acts{gap:6px 20px}.hero .btn{padding:11px 18px}
 }
-@media(max-width:860px) and (max-height:720px){.chapter.hero{padding-top:80px}h1{font-size:40px}.say .lede{margin:10px 0 12px;font-size:17px;line-height:1.35}}
-@media(max-width:820px){.desk,.end,.loads,dl div{grid-template-columns:1fr}.memo{min-height:0}}
+@media(max-width:860px) and (max-aspect-ratio:13/10) and (max-height:720px){.chapter.hero{padding-top:80px}h1{font-size:40px}.say .lede{margin:10px 0 12px;font-size:17px;line-height:1.35}}
+@media(max-width:860px){.desk,.end,.loads,dl div{grid-template-columns:1fr}.memo{min-height:0}}
 @media(max-width:640px){
   body{font-size:17px}.wrap{padding-inline:20px}
   .views{justify-content:space-between;gap:4px 12px}.views button{font-size:16px}
@@ -127,5 +127,12 @@ footer{display:flex;justify-content:space-between;padding-block:26px;color:var(-
   table,tbody,tr,td{display:block}td{padding:1px 0}.memo td.n{text-align:left}
   .row{padding-top:14px}.row td:first-child{font-size:19px}
   td[data-l]::before{content:attr(data-l) ": ";color:var(--soft)}
+}
+/* A phone held sideways: the words keep to the left half so the house fits beside them */
+@media(max-height:480px) and (min-aspect-ratio:13/10){
+  .bar{height:60px;margin-bottom:-60px;padding-block:16px}.chapter{padding-top:52px}
+  .say{max-width:37vw}.hero .say{max-width:46vw}h1,.say h2{font-size:clamp(30px,4.6vw,40px)}.say h2{margin-bottom:10px}
+  .say>p,.say .lede{font-size:16px;line-height:1.35}.say .lede{margin:10px 0 14px}.hero .fine{display:none}.phone{display:block}
+  .hero .btn{padding:10px 16px}#tally b{font-size:34px;margin-bottom:4px}#ticks{height:16px;gap:1px;margin-bottom:4px}#counts,#tally p{font-size:15px}#tally{padding-bottom:10px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
