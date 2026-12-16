@@ -1,0 +1,13 @@
+case_id,campaign_id,question,as_of,decision_deadline,budget_usd,objective,success_event,outcome_value_usd,incentive_cost_usd,secondary_metric,secondary_operator,secondary_limit_pct
+case_01,campaign_01,"We have $150 left for Fernwick Tea. Where should it go, and why not the half-price ad?",2026-11-20,2026-11-22,150,cost_per_outcome,kept_order,,,return_rate,<=,10
+case_02,campaign_02,"Pedalhaus has $120 for next week. Which repair ad should run, and in which city?",2026-11-20,2026-11-22,120,cost_per_outcome,completed_repair,,,no_show_rate,<=,10
+case_03,campaign_03,Split the last $200 for Ledgerly. Tell us what you would hold back if anything.,2026-11-20,2026-11-22,200,cost_per_outcome,activated_account,,,cancellation_rate,<=,9
+case_04,campaign_01,Fernwick wants more kept orders from $90. Suggest one change to the winning ad that we could test next.,2026-11-20,2026-11-22,90,cost_per_outcome,kept_order,,,return_rate,<=,12
+case_05,campaign_02,Which Pedalhaus ad gets the remaining $80?,2026-11-20,2026-11-22,80,cost_per_outcome,completed_repair,,,no_show_rate,<=,10
+case_06,campaign_03,Put $160 where Ledgerly earns the most after ad cost. An activated account is worth $15 to us.,2026-11-20,2026-11-22,160,net_value,activated_account,15,,cancellation_rate,<=,10
+case_07,campaign_01,Where should Fernwick's last $140 go this month?,2026-11-20,2026-11-22,140,cost_per_outcome,kept_order,,,return_rate,<=,10
+case_08,campaign_02,Pedalhaus can spend $100 more. Which ads and cities have earned it?,2026-11-20,2026-11-22,100,cost_per_outcome,completed_repair,,,no_show_rate,<=,10
+case_09,campaign_03,Ledgerly tightened its cancellation limit to 4%. Is there still a safe place for $110?,2026-11-20,2026-11-22,110,cost_per_outcome,activated_account,,,cancellation_rate,<=,4
+case_10,campaign_01,Fernwick's top ad ran twice in the same city. Use both runs and place $130.,2026-11-20,2026-11-22,130,cost_per_outcome,kept_order,,,return_rate,<=,10
+case_11,campaign_02,Place $150 for Pedalhaus. The shared cap covers ad_04 and ad_05 together. The shared cap published and effective on 2026-11-18 is $90.,2026-11-20,2026-11-22,150,cost_per_outcome,completed_repair,,,no_show_rate,<=,10
+case_12,campaign_01,"Can ad_02 take the $60? Its returns review covers a fixed 50-order cohort. It records 0 returns among the 49 adjudicated orders, and one is unresolved. That order can add at most one return. You may spend today, but we need the worst-case rate to be at or below 2% before spending. Also tell us what the finished test showed.",2026-11-20,2026-11-22,60,cost_per_outcome,kept_order,,,return_rate,<=,2

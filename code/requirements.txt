@@ -1,0 +1,4 @@
+certifi
+Pillow
+boto3
+botocore[crt]
