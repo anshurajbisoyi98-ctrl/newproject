@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doorstep ROAS: weekly budget memos for COD brands</title>
+<meta name="description" content="Meta counts a COD order as a sale even when it comes back. Get a one-page weekly memo: ROAS on delivered orders, what to move now, and what should wait.">
+<meta property="og:title" content="Meta says 3.10x. Your doorstep says 1.86x.">
+<meta property="og:description" content="A weekly budget memo for brands that sell cash on delivery in India.">
+<meta name="theme-color" content="#97201b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2397201b'/%3E%3Crect x='7' y='7' width='18' height='18' fill='%23fff'/%3E%3Crect x='14' y='7' width='4' height='18' fill='%23f2b430'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="cloth">
+<header class="wrap bar">
+  <a class="mark" href="#top" id="top">Doorstep ROAS</a>
+  <nav aria-label="Page"><a href="#demo">Try it</a><a href="#how">How it works</a><a href="#price">Price</a></nav>
+</header>
+<main id="main">
+<section class="wrap hero">
+  <h1>Meta says 3.10x. <span>Your doorstep says 1.86x.</span></h1>
+  <p class="lede">Meta counts a cash-on-delivery order as a sale even when it comes back. Every Monday, get one page that counts what was delivered and says how much budget to move now, and what should wait.</p>
+  <p class="acts"><a class="btn" href="#join">Get a free first memo</a><a class="quiet" href="#demo">Try the live demo</a></p>
+
+  <div class="parcels">
+    <div class="views" role="group" aria-label="Show this ad set's 124 orders">
+      <button type="button" data-view="meta" aria-pressed="true">What Meta counts</button>
+      <button type="button" data-view="now" aria-pressed="false">By 30 October</button>
+      <button type="button" data-view="later" aria-pressed="false">A week later</button>
+    </div>
+    <div id="field" class="field" aria-hidden="true"></div>
+    <p id="count" class="count" aria-live="polite">124 sales. ROAS 3.10x.</p>
+    <p class="fine">One square is one order. This is ad set A from the sample below: ₹40,000 spent, ₹1,000 an order. Delivered ROAS expects orders in transit to come back at the same rate as the rest. The brand and its orders are invented.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<section class="wrap sheet-wrap" id="demo">
+  <h2>Change the client's rule. The memo changes with it.</h2>
+  <p class="intro">This is a real calculation on the sample brand's 194 orders, with the same rules the weekly memo uses. It runs in your browser.</p>
+  <div class="desk">
+    <form id="controls" class="controls">
+      <label for="limit">Nothing below <output id="limitOut">2.00x</output> on delivered orders</label>
+      <input id="limit" type="range" min="1.5" max="2.6" step="0.05" value="2">
+      <label for="budget">Budget left to place <output id="budgetOut">₹60,000</output></label>
+      <input id="budget" type="range" min="10000" max="150000" step="5000" value="60000">
+      <label for="days">Days it has to last <output id="daysOut">7</output></label>
+      <input id="days" type="range" min="3" max="14" step="1" value="7">
+      <label class="tick"><input id="double" type="checkbox" checked> Don't more than double any ad set</label>
+      <button type="reset" class="reset">Back to the client's own rules</button>
+    </form>
+    <article class="memo" aria-live="polite" aria-label="The memo">
+      <p class="top" id="top1"></p>
+      <p class="second" id="top2"></p>
+      <table>
+        <thead><tr><th>Ad set</th><th class="n">Meta</th><th class="n">Delivered</th><th class="n">Worst case</th><th>Verdict</th><th class="n">Amount</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="fine">Orders as they stood on 30 October 2026. "Worst case" assumes more of the orders still in transit come back than have so far.</p>
+    </article>
+  </div>
+</section>
+
+<section class="wrap how" id="how">
+  <h2>You send two exports on Monday. You get one page back.</h2>
+  <dl>
+    <div><dt>What you send</dt><dd>Your Meta Ads Manager export, and your orders with their delivery status. On Shopify, the status comes from your courier's file. Delete names, phones, emails and addresses first. They aren't needed.</dd></div>
+    <div><dt>The client's rules</dt><dd>Paste them as the client wrote them, WhatsApp and Hinglish included. You check how they were read before anything is worked out.</dd></div>
+    <div><dt>What you get</dt><dd>The amount to move now and to which ad set, what waits and why, and the date to check again. Every figure traces back to rows in your own files.</dd></div>
+    <div><dt>What you do</dt><dd>You decide, and you make the change. Nobody else touches the ad account, and there's no app to install.</dd></div>
+  </dl>
+  <p class="need"><strong>One thing to check first:</strong> your orders need to record which ad set they came from, usually through UTM tags. If they don't, the first memo shows you how to set that up.</p>
+</section>
+
+<section class="tested">
+  <div class="wrap">
+    <h2>It gets some wrong. Here is how many.</h2>
+    <p>Tested on 200 invented cases where the fate of every order was known, with ad sets set close to the client's limit to make them hard. This is the share of moved money that went to ad sets that finally missed it:</p>
+    <div class="bars">
+      <p><span>Trusting Meta's numbers</span><b style="--w:37%">37%</b></p>
+      <p><span>This memo</span><b class="ours" style="--w:14%">14%</b></p>
+    </div>
+    <p>Being careful has a price: the memo found 59% of the good money, against 89% for trusting Meta. There are no results from real accounts yet. Yours could be the first.</p>
+  </div>
+</section>
+
+<section class="wrap end" id="price">
+  <div>
+    <h2>The first memo is free.</h2>
+    <p>After that it's ₹2,500 a month for each brand, every Monday. Stop any time.</p>
+    <p>The memo is advice on today's evidence, not a guarantee. It shows which ad set delivered orders are recorded against. It doesn't prove the ads caused them.</p>
+  </div>
+  <form id="join" method="post">
+    <label for="name">Your name</label><input id="name" name="name" autocomplete="name" required>
+    <label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" required>
+    <label for="brands">How many COD brands do you run ads for?</label><input id="brands" name="cod_brands" type="number" min="1" inputmode="numeric" required>
+    <button class="btn" id="send">Ask for a free memo</button>
+    <p id="status" role="status" class="fine">Used only to reply to you about the memo. Ask and it's deleted.</p>
+  </form>
+</section>
+<footer class="wrap"><p>Doorstep ROAS</p></footer>
+<script src="demo-data.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
