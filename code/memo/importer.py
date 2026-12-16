@@ -18,6 +18,7 @@ COLUMNS = {
         "results": (True, ["Purchases", "Website purchases", "Leads", "Results"]),
         "id": (False, ["Ad set ID", "Adset ID"]),
         "campaign": (False, ["Campaign name"]),
+        "value": (False, ["Purchases conversion value", "Website purchases conversion value"]),
     },
     "orders": {
         "number": (True, ["Name", "Order number", "Order ID", "Order no", "Order"]),
@@ -72,6 +73,7 @@ class AdSet:
     campaign: str = ""
     spend: Fraction = Fraction(0)
     results: int = 0
+    value: Fraction | None = None  # purchase value as Meta reports it, when the export has that column
     rows: list = field(default_factory=list)  # [(file, row)]
 
 
@@ -237,6 +239,8 @@ def load_meta(table, as_of, warnings):
             raise table.problem(n, "results", "this should be a whole number of results.")
         a.spend += table.amount(n, row, "spend") or 0
         a.results += int(results)
+        if "value" in table.index:
+            a.value = (a.value or 0) + (table.amount(n, row, "value") or 0)
         a.rows.append(("Meta export", n))
         starts.append(start)
         ends.append(end)
@@ -354,11 +358,22 @@ def load_orders(kind, table, courier, currency, as_of, find, warnings):
 def load_case(files, as_of, chosen=None):
     """files: {"meta": bytes, "orders" or "leads": bytes, "courier": bytes or absent}."""
     chosen, warnings = chosen or {}, []
-    kind = "leads" if files.get("leads") else "orders"
-    if not files.get("meta") or not files.get(kind):
+    if not files.get("meta") or not (files.get("orders") or files.get("leads")):
         raise ImportProblem("Upload the Meta Ads Manager export and an orders or leads file.")
     meta = Table("meta", files["meta"], chosen.get("meta"))
-    currency, start, end, ad_sets = load_meta(meta, as_of, warnings)
+    return finish(files, as_of, chosen, warnings, *load_meta(meta, as_of, warnings))
+
+
+def load_later(files, as_of, currency, start, end, ad_sets, chosen=None):
+    """Later order files for ad sets we already know from a saved memo. The Meta export isn't needed again."""
+    if not (files.get("orders") or files.get("leads")):
+        raise ImportProblem("Upload the later orders or leads file.")
+    known = {key: AdSet(key, name, "" if "|" in key else key) for key, name in ad_sets}
+    return finish(files, as_of, chosen or {}, [], currency, start, end, known)
+
+
+def finish(files, as_of, chosen, warnings, currency, start, end, ad_sets):
+    kind = "leads" if files.get("leads") else "orders"
     find, repeated = matcher(ad_sets)
     if repeated:
         warnings.append(f"Several ad sets share a name ({', '.join(sorted(repeated)[:3])}). Their orders can only be "

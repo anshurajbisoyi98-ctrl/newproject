@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>How much budget is safe to move now?</h1>
+<p>Meta counts a cash-on-delivery order as a sale even if it comes back. This works out ROAS on delivered orders, counts the ones in transit at worst case, and splits the budget you have left.</p>
+<div class="acts">
+<form method="post" action="{{ url_for('sample', name='cod') }}"><button>Try the COD sample</button></form>
+<form method="post" action="{{ url_for('sample', name='leads') }}"><button class="plain">Try the lead sample</button></form>
+</div>
+{% if error %}<p class="error" role="alert">{{ error }} <small>Choose the files again before you send the form.</small></p>{% endif %}
+<h2>Use your own files</h2>
+<form method="post" action="{{ url_for('begin') }}" enctype="multipart/form-data">
+<div class="two">
+<div><label for="meta">Meta Ads Manager export (CSV)</label><input id="meta" name="meta" type="file" accept=".csv,text/csv" required>
+<small class="soft">One row per ad set. Include the ad set ID if you can.</small></div>
+<div><label for="orders">Orders export (CSV)</label><input id="orders" name="orders" type="file" accept=".csv,text/csv">
+<small class="soft">Shopify's works. Each order needs its ad set, from a column or UTM tags.</small></div>
+<div><label for="courier">Courier file (CSV, optional)</label><input id="courier" name="courier" type="file" accept=".csv,text/csv">
+<small class="soft">Needed if your orders file doesn't say what was delivered.</small></div>
+<div><label for="leads">Or a leads file (CSV)</label><input id="leads" name="leads" type="file" accept=".csv,text/csv">
+<small class="soft">For lead generation, in place of orders.</small></div>
+<div><label for="budget">Budget left to place</label><input id="budget" name="budget" inputmode="numeric" value="{{ form.budget }}" required></div>
+<div><label for="days_left">Days it has to last</label><input id="days_left" name="days_left" inputmode="numeric" value="{{ form.days_left or 7 }}" required></div>
+<div><label for="as_of">Snapshot date</label><input id="as_of" name="as_of" type="date" value="{{ form.as_of or today }}" required>
+<small class="soft">The day you exported the files.</small></div>
+<div><label for="settle">Days for an order to settle (optional)</label><input id="settle" name="settle" inputmode="numeric" value="{{ form.settle }}">
+<small class="soft">Only used if the files don't show it. Otherwise 10.</small></div>
+</div>
+<label for="note">The client's rules, as they wrote them</label>
+<textarea id="note" name="note" rows="4" maxlength="5000" placeholder="Don't put more into anything below 2x on delivered orders">{{ form.note }}</textarea>
+<small class="soft">{% if has_key %}This note and your ad set names go to the model whose API key you set up. Your orders never do.{% else %}No API key is set, so you'll enter the rules yourself on the next page. Nothing leaves this computer.{% endif %}</small>
+<div class="acts"><button>Continue</button></div>
+</form>
+<p class="soft"><small>Files stay in this computer's memory for an hour. Names, phones, emails and addresses are dropped as the file is read.</small></p>
+{% endblock %}

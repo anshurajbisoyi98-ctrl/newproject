@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Check the columns</h1>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<p>Choose which column in each file holds each thing. If the problem is in the data, fix the file and <a href="{{ url_for('start') }}">upload it again</a>.</p>
+<form method="post" action="{{ url_for('choose', key=key) }}">
+{% for kind, title, roles, headers in tables %}
+<h2>{{ title[0]|upper }}{{ title[1:] }}</h2>
+<div class="two">{% for role, label, needed, current in roles %}
+<div><label for="{{ kind }}.{{ role }}">{{ label }}{% if needed %} (needed){% endif %}</label>
+<select id="{{ kind }}.{{ role }}" name="{{ kind }}.{{ role }}"><option value="">Not in this file</option>
+{% for h in headers if h %}<option{% if h == current %} selected{% endif %}>{{ h }}</option>{% endfor %}</select></div>
+{% endfor %}</div>
+{% endfor %}
+<div class="acts"><button>Read the files again</button></div>
+</form>
+{% endblock %}

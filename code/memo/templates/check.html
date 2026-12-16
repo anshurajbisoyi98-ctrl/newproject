@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block main %}
+{% if old %}
+<h1>How those {{ things[0] }} turned out</h1>
+<p>The memo was made on {{ day(old.snapshot) }}. This is the same period, {{ day(old.start) }} to {{ day(old.end) }}, as it stood on {{ day(case.as_of) }}.</p>
+<table class="sum"><thead><tr><th>Ad set</th><th>The memo said</th><th class="n">Estimate then</th><th class="n">Worst case then</th><th class="n">Now</th><th>Result</th></tr></thead><tbody>
+{% for r in rows %}<tr class="top"><td><strong>{{ r.name }}</strong></td><td data-l="The memo said">{{ verdicts[r.verdict] }}{% if r.amount %}, {{ money(r.amount, old.currency) }}{% endif %}</td>
+<td class="n" data-l="Estimate then">{{ shown(old.metric, r.then, old.currency) if r.then is not none else "none" }}</td><td class="n" data-l="Worst case then">{{ shown(old.metric, r.worst, old.currency) if r.worst is not none else "none" }}</td>
+<td class="n" data-l="Now">{{ shown(old.metric, r.now, old.currency) if r.now is not none else "can't tell" }}</td>
+<td data-l="Result">{% if r.met is none %}{{ "No limit was set" if old.limit is none else "Not settled" }}{% elif r.met %}Meets the limit{% else %}Misses the limit{% endif %}</td></tr>
+<tr class="why"><td colspan="6">{{ r.delivered }} {{ things[1] }}, {{ r.lost }} {{ things[2] }}, {{ r.pending }} {{ things[3] }}.{% if r.pending %} "Now" counts the open ones at today's rate.{% endif %}</td></tr>{% endfor %}</tbody></table>
+{% for w in case.warnings if "outside" not in w %}<p class="note">{{ w }}</p>{% endfor %}
+<p>{{ money(old.waits, old.currency) }} was left waiting.</p>
+<p class="note">This shows what happened to the {{ things[0] }} that led to the memo. It doesn't show how the money moved afterwards performed, or that the ads caused the sales.</p>
+<p><a href="{{ url_for('check') }}">Check another</a></p>
+{% else %}
+<h1>Check an old memo</h1>
+<p>Upload the record you downloaded with the memo, and the same orders exported again. You'll see what the open ones became.</p>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" enctype="multipart/form-data"><div class="two">
+<div><label for="record">Memo record (JSON)</label><input id="record" name="record" type="file" accept=".json,application/json" required></div>
+<div><label for="as_of">Date of the new files</label><input id="as_of" name="as_of" type="date" value="{{ form.as_of or today }}" required></div>
+<div><label for="orders">Orders export (CSV)</label><input id="orders" name="orders" type="file" accept=".csv,text/csv"></div>
+<div><label for="courier">Courier file (CSV, optional)</label><input id="courier" name="courier" type="file" accept=".csv,text/csv"></div>
+<div><label for="leads">Or a leads file (CSV)</label><input id="leads" name="leads" type="file" accept=".csv,text/csv"></div>
+</div><div class="acts"><button>See how it turned out</button></div></form>
+{% endif %}
+{% endblock %}

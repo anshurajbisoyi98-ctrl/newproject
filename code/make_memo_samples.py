@@ -32,10 +32,10 @@ def placed(i, total):
 
 
 def cod():
-    meta = [["2026-10-21", "2026-10-30", "Sindoor Skin Diwali", "A: Serum broad", "120210000000001", 40000, 124],
-            ["2026-10-21", "2026-10-30", "Sindoor Skin Diwali", "B: Night cream lookalike", "120210000000002", 30000, 70]]
+    meta = [["2026-10-21", "2026-10-30", "Sindoor Skin Diwali", "A: Serum broad", "120210000000001", 40000, 124, 124000],
+            ["2026-10-21", "2026-10-30", "Sindoor Skin Diwali", "B: Night cream lookalike", "120210000000002", 30000, 70, 77000]]
     write(OUT / "cod/meta.csv", ["Reporting starts", "Reporting ends", "Campaign name", "Ad set name", "Ad set ID",
-                                 "Amount spent (INR)", "Results"], meta)
+                                 "Amount spent (INR)", "Results", "Purchases conversion value"], meta)
     orders, courier, later, number = [], [], [], 1001
     for ad_id, price, split in (("120210000000001", 1000, (48, 32, 44)), ("120210000000002", 1100, (55, 5, 10))):
         marks = statuses(*split)
