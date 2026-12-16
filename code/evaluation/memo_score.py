@@ -99,8 +99,8 @@ def report(name, cases, plans):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--model", nargs="?", const="text", choices=["text", "review", "nvidia"],
-                   help="the model role to compare: text (default), review (the largest NVIDIA model) or nvidia (the faster one)")
+    p.add_argument("--model", nargs="?", const="gemini:gemini-3.5-flash-lite",
+                   metavar="PROVIDER:MODEL", help="the model to compare (default %(const)s)")
     p.add_argument("--first", action="store_true")
     args = p.parse_args()
     cases = json.loads(HELD_OUT.read_text(encoding="utf-8")) if args.first else [make(s) for s in SECOND]
@@ -122,7 +122,8 @@ def main():
             sys.exit("\nThe single-prompt model was not run: .env has no key.")
         from agent.llm import Client, ModelError
         client = Client(cap_usd=2)
-        client.roles["text"] = client.roles["write"][:1] if args.model == "nvidia" else client.roles[args.model]
+        client.roles["text"] = [tuple(args.model.split(":", 1))]
+        client.salt = args.model  # a cached answer from another model must not count
 
         def attempt(case):
             try:
@@ -137,7 +138,7 @@ def main():
         print(f"\nThe model answered {len(done)} of 40 cases. On those same cases:\n")
         report("Single-prompt model", [cases[i] for i in done], [plans[i] for i in done])
         report("This engine", [cases[i] for i in done], [{n: v for n, (_, v) in answers[i][0].items()} for i in done])
-        print(f"\nModel: {', '.join(sorted({c['model'] for c in client.calls}))}. Cost ${client.spent:.3f}.")
+        print(f"\nModel: {', '.join(sorted({c['model'] for c in client.calls}))}.")
     else:
         print("\nThe single-prompt model was not run. Use --model with a key in .env.")
     misses = [(c["id"], m["to_bad"], m["moved"]) for c, m in zip(cases, ours) if m["to_bad"]]

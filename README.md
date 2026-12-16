@@ -58,7 +58,16 @@ There are no results from real accounts yet. These are 200 invented cases the to
 
 **Slow returns are the main risk.** When returns take longer to show up than deliveries, the orders that have settled are mostly good news. An earlier set of 40 cases exposed this: 25% of the money moved went to ad sets that finally missed, so step 3 was added. It helps but doesn't remove the problem. Treat "move now" as "passes on today's evidence", not as a guarantee.
 
-A single-prompt model hasn't been compared yet. With a key in `.env`, run `memo_score.py --model`. The engine's score also leaves out how well notes are read, because it is given each case's rules.
+**Against asking a model directly.** Gemini 3.5 Flash-Lite got the same files and the client's note in one prompt, for the first 40 of those cases:
+
+| Method | Money that went to ad sets that finally missed the limit | Share of the good money it found | Broke a client rule |
+|---|---|---|---|
+| This tool | 17% | 47% | 0 of 40 |
+| Gemini 3.5 Flash-Lite, one prompt | 51% | 69% | 7 of 40 |
+
+That is a small, fast model. A larger one, NVIDIA's Nemotron 3.5 Super, gave a usable answer on only 19 of the 40. On those 19 it sent 29% to ad sets that finally missed, against 4% for this tool, and found 54% of the good money against 30%. No top-tier model has been compared.
+
+The tool is given each case's rules, while the models read them from the note, so its score leaves out mistakes in reading notes. To repeat the comparison with a key in `.env`, run `memo_score.py --model`.
 
 ## Limits
 
