@@ -128,6 +128,11 @@ footer{display:flex;justify-content:space-between;padding-block:26px;color:var(-
   .row{padding-top:14px}.row td:first-child{font-size:19px}
   td[data-l]::before{content:attr(data-l) ": ";color:var(--soft)}
 }
+/* A short laptop window: the headline gives up size before it reaches the logo */
+@media(max-height:700px) and (min-aspect-ratio:13/10){
+  .chapter.hero{padding-top:64px}h1{font-size:clamp(40px,min(6.7vw,11.5vh),96px)}.say h2{font-size:clamp(38px,min(5.8vw,11.5vh),84px)}
+  .say .lede{margin:16px 0 18px}.say .fine{margin-top:16px}
+}
 /* A phone held sideways: the words keep to the left half so the house fits beside them */
 @media(max-height:480px) and (min-aspect-ratio:13/10){
   .bar{height:60px;margin-bottom:-60px;padding-block:16px}.chapter{padding-top:52px}
