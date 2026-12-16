@@ -39,22 +39,24 @@ All files are CSV, in INR or USD. If a column has another name, the tool asks yo
 
 1. Orders are delivered, lost (returned, cancelled or refunded) or in transit, as they stood on the snapshot date.
 2. The estimate assumes orders in transit are lost at the same rate as the settled ones. The worst case uses the 90% upper bound of that rate.
-3. An ad set gets money only if its worst case meets the client's limit. With fewer than 20 settled orders it gets a small test. Together, tests take at most 10% of the budget.
-4. If even the best case misses the limit, the advice is not to add money. Anything else waits, with a date to check again.
+3. If your file shows that losses take over a day longer to settle than good orders, on average, the worst case also looks at only the orders old enough for a loss to have shown up. It uses their rate if it's worse.
+4. An ad set gets money only if its worst case meets the client's limit. With fewer than 20 settled orders it gets a small test. Together, tests take at most 10% of the budget.
+5. If even the best case misses the limit, the advice is not to add money. Anything else waits, with a date to check again.
 
 These numbers are judgement calls, printed on every memo. They live in `code/memo/config.py`.
 
 ## How well it works
 
-There are no results from real accounts yet. This is the first and only run on 40 invented cases, written and committed before the engine saw them. Each case's orders have a known ending, and ad sets sit close to the client's limit, so these are hard cases.
+There are no results from real accounts yet. These are 200 invented cases the tool had never been run on when its rules were committed. Each case's orders have a known ending, and ad sets sit close to the client's limit, so these are hard cases.
 
 | Method | Money that went to ad sets that finally missed the limit | Share of the good money it found | Broke a client rule |
 |---|---|---|---|
-| This tool | 25% | 61% | 0 of 40 |
-| Trusting Meta's numbers | 38% | 91% | 0 of 40 |
-| Counting settled orders only | 0% | 4% | 0 of 40 |
+| This tool | 14% | 59% | 0 of 200 |
+| This tool without the slow-returns rule (step 3) | 19% | 65% | 0 of 200 |
+| Trusting Meta's numbers | 37% | 89% | 0 of 200 |
+| Counting settled orders only | 0% | under 1% | 0 of 200 |
 
-**The worst case isn't cautious enough when returns arrive later than deliveries.** Early on, the settled orders are mostly good news. In a separate set of 400 generated cases, the 25% figure was 0% when both settled at the same speed and 28% when returns were slower. Treat "move now" as "passes on today's evidence", not as a guarantee.
+**Slow returns are the main risk.** When returns take longer to show up than deliveries, the orders that have settled are mostly good news. An earlier set of 40 cases exposed this: 25% of the money moved went to ad sets that finally missed, so step 3 was added. It helps but doesn't remove the problem. Treat "move now" as "passes on today's evidence", not as a guarantee.
 
 A single-prompt model hasn't been compared yet. With a key in `.env`, run `memo_score.py --model`. The engine's score also leaves out how well notes are read, because it is given each case's rules.
 
@@ -71,7 +73,7 @@ A single-prompt model hasn't been compared yet. With a key in `.env`, run `memo_
 .venv/bin/pip install pytest
 .venv/bin/python -m pytest code/tests
 .venv/bin/python code/evaluation/memo_check.py    # a second implementation, compared on 200 cases
-.venv/bin/python code/evaluation/memo_score.py    # the held-out table above
+.venv/bin/python code/evaluation/memo_score.py    # the table above
 ```
 
 `memo_check.py` works from the raw files, shares no code with `code/memo/`, and gets its statistics another way.
