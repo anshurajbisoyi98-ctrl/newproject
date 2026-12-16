@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block main %}
-<h1>How much budget is safe to move now?</h1>
+<h1>How much budget can you move now?</h1>
 <p>Meta counts a cash-on-delivery order as a sale even if it comes back. This works out ROAS on delivered orders, counts the ones in transit at worst case, and splits the budget you have left.</p>
 <div class="acts">
 <form method="post" action="{{ url_for('sample', name='cod') }}"><button>Try the COD sample</button></form>

@@ -101,7 +101,7 @@ def main():
     answers = [engine(c) for c in cases]
     print(f"Independent checker agrees on {sum(a == expected(c) for a, c in zip(answers, cases))} of {len(cases)} cases.\n")
     print("| Method | Rupees moved | Went to ad sets that finally miss the limit | Cases where that happened "
-          "| Share of the safe money it found | Cases breaking a rule |\n|---|---|---|---|---|---|")
+          "| Share of the good money it found | Cases breaking a rule |\n|---|---|---|---|---|---|")
     ours = report("This engine", cases, [{n: v for n, (_, v) in a[0].items()} for a in answers])
     report("Trust Meta's numbers", cases, [habit(c, False) for c in cases])
     report("Count settled orders only", cases, [habit(c, True) for c in cases])
