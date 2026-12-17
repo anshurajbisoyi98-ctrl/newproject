@@ -1,6 +1,7 @@
 """The note reader, the page, the saved record and the check-back. No test calls a real model."""
 import io
 import json
+import os
 import re
 import sys
 import threading
@@ -10,7 +11,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "code"))
-from agent.llm import ModelError  # noqa: E402
+from agent.llm import ModelError, load_env  # noqa: E402
 from memo import notes  # noqa: E402
 from memo.record import money  # noqa: E402
 from memo.web import NO_RULES, create_app  # noqa: E402
@@ -191,3 +192,13 @@ def test_only_a_public_address_loads_the_web_font():
     here, public = create_app().test_client().get("/"), create_app(hosts=["localhost"]).test_client().get("/")
     assert b"fonts.g" not in here.data and "fonts.g" not in here.headers["Content-Security-Policy"]
     assert b"fonts.googleapis.com" in public.data and "fonts.gstatic.com" in public.headers["Content-Security-Policy"]
+
+
+def test_a_labelled_key_counts_when_the_host_sets_it(monkeypatch, tmp_path):
+    for name in [n for n in os.environ if n.startswith("GROQ_API_KEY")]:
+        monkeypatch.delenv(name)
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    monkeypatch.setenv("GROQ_API_KEY-2", "second")
+    monkeypatch.setenv("GROQ_API_KEY-1", "first")
+    load_env(tmp_path / "none")
+    assert os.environ["GROQ_API_KEY"] == "first"

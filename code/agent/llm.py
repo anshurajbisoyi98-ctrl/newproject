@@ -87,7 +87,7 @@ def load_env(path=ROOT / ".env"):
     for base in ("GROQ_API_KEY", "GEMINI_API_KEY", "MISTRAL_API_KEY", "NVIDIA_API_KEY"):
         # One key per provider: a labelled name such as GROQ_API_KEY-1 counts if the plain one is unset.
         if not os.environ.get(base):
-            os.environ[base] = next((v for n, v in found if n.startswith(base)), "")
+            os.environ[base] = next((v for n, v in [*found, *sorted(os.environ.items())] if n.startswith(base) and v), "")
 
 
 class Client:
