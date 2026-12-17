@@ -77,7 +77,7 @@ function view(name) {
   $("count").innerHTML = name === "meta" ? `<span><i class="key"></i>${a.orders} sales</span><span>ROAS ${x(a.meta)}</span>`
     : `<span><i class="key"></i>${n("d")} delivered</span><span><i class="key r"></i>${n("r")} came back</span>` +
       (n("t") ? `<span><i class="key t"></i>${n("t")} in transit</span>` : "") +
-      `<span>Delivered ROAS ${x(name === "now" ? a.estimate : a.final)}</span>`;
+      `<span>${name === "now" ? "Likely delivered ROAS " + x(a.estimate) : "Delivered ROAS " + x(a.final)}</span>`;
 }
 let touched = false;
 views.forEach(b => b.addEventListener("click", () => { touched = true; view(b.dataset.view); }));

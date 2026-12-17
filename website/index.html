@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Doorstep ROAS: weekly budget memos for COD brands</title>
 <meta name="description" content="Meta counts a COD order as a sale even when it comes back. Get a one-page weekly memo: ROAS on delivered orders, what to move now, and what should wait.">
-<meta property="og:title" content="Meta says 3.10x. Your doorstep says 1.86x.">
+<meta property="og:title" content="Meta says 3.10x. Your doorstep will likely say 1.86x.">
 <meta property="og:description" content="A weekly budget memo for brands that sell cash on delivery in India.">
 <meta name="theme-color" content="#97201b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2397201b'/%3E%3Crect x='7' y='7' width='18' height='18' fill='%23fff'/%3E%3Crect x='14' y='7' width='4' height='18' fill='%23f2b430'/%3E%3C/svg%3E">
@@ -27,15 +27,15 @@
   <div class="track" aria-hidden="true"><div class="stage"><canvas id="scene"></canvas><p id="tip" hidden></p>
     <div id="tally"><div class="wrap"><p><b id="figure">3.10x</b><span id="says"></span></p><div><div id="ticks"></div><p id="counts"></p></div></div></div></div></div>
   <section class="chapter hero"><div class="wrap"><div class="say">
-    <h1>Meta says 3.10x. <span>Your doorstep says 1.86x.</span></h1>
+    <h1>Meta says 3.10x. <span>Your doorstep will likely say 1.86x.</span></h1>
     <p class="lede">Meta counts a cash-on-delivery order as a sale even when it comes back. Every Monday, get one page that says how much budget to move now, and what should wait.</p>
     <p class="acts"><a class="btn" href="#join">Get a free first memo</a><a class="quiet" href="#demo">Try the live demo</a></p>
     <p class="fine invented">These are 124 orders from one ad set of an invented brand: ₹40,000 spent, ₹1,000 an order. Scroll to see where they end up.</p>
   </div></div></section>
   <section class="chapter"><div class="wrap"><div class="say"><h2>48 reached the door.</h2><p>Delivered and paid for. This is the only money you can count today.</p><p class="fine phone">Sample data from an invented brand: 124 orders of ₹1,000, from ₹40,000 of ads.</p></div></div></section>
   <section class="chapter"><div class="wrap"><div class="say"><h2>32 came back.</h2><p>Meta still counts each one as a ₹1,000 sale. That's ₹32,000 that never arrived.</p></div></div></section>
-  <section class="chapter"><div class="wrap"><div class="say"><h2>44 are still on the road.</h2><p>If they come back at the same rate, this ad set ends at 1.86x. If they go badly, 1.78x. The client's rule is 2x, so the memo says wait, and gives the date to look again.</p></div></div></section>
-  <section class="chapter"><div class="wrap"><div class="say"><h2>A week later, it settled at 1.85x.</h2><p>18 of those 44 came back too. Waiting kept ₹18,000 out of an ad set that missed its limit.</p></div></div></section>
+  <section class="chapter"><div class="wrap"><div class="say"><h2>Move ₹42,000 now.</h2><p>Ad set B clears the client's 2x even at worst case. ₹18,000 waits until 4 November, as ad set A, shown here, will likely end at 1.86x.</p></div></div></section>
+  <section class="chapter"><div class="wrap"><div class="say"><h2>A week later, ad set B settled at 2.35x.</h2><p>The ₹42,000 went to the one that stayed above 2x. Ad set A settled at 1.85x, close to the 1.86x forecast.</p></div></div></section>
   <div class="wrap parcels flat">
     <div class="views" role="group" aria-label="Show this ad set's 124 orders">
       <button type="button" data-view="meta" aria-pressed="true">What Meta counts</button>
@@ -95,14 +95,19 @@
 
 <section class="tested">
   <div class="wrap">
-    <h2>It gets some wrong. Here is how many.</h2>
-    <p>Tested on 200 invented cases where the fate of every order was known, with ad sets set close to the client's limit to make them hard. This is the share of moved money that went to ad sets that finally missed it:</p>
+    <h2>Fewer bad moves, for some missed good ones.</h2>
+    <p>Tested on 200 invented cases where the fate of every order was known, with ad sets kept close to the client's limit to make them hard.</p>
     <div class="loads">
-      <div><p><b>37%</b> trusting Meta's numbers</p><div class="load" data-bad="37" aria-hidden="true"></div></div>
-      <div><p><b>14%</b> following this memo</p><div class="load" data-bad="14" aria-hidden="true"></div></div>
+      <div><h3>Trusting Meta's numbers</h3>
+        <p><b>37%</b> of the money moved went to ad sets that missed the limit</p><div class="load" data-bad="37" aria-hidden="true"></div>
+        <p class="found"><b>89%</b> of the good money was placed</p><div class="good" aria-hidden="true"><i style="width:89%"></i></div></div>
+      <div><h3>Following this memo</h3>
+        <p><b>14%</b> of the money moved went to ad sets that missed the limit</p><div class="load" data-bad="14" aria-hidden="true"></div>
+        <p class="found"><b>59%</b> of the good money was placed</p><div class="good" aria-hidden="true"><i style="width:59%"></i></div></div>
     </div>
-    <p class="fine">Each box is one rupee of every ₹100 moved. The dark ones went to ad sets that missed the limit.</p>
-    <p>Being careful has a price: the memo found 59% of the good money, against 89% for trusting Meta. There are no results from real accounts yet. Yours could be the first.</p>
+    <p class="fine">Each box is one rupee of every ₹100 moved, and the dark ones missed. Good money is what could have gone to ad sets that ended up meeting the limit.</p>
+    <p><strong>That's the trade.</strong> The memo cuts bad moves from 37% to 14%. In return, it places less of the good money straight away: 59% instead of 89%. Money that waits gets a date to check again, so you can still place it once more orders settle.</p>
+    <p>There are no results from real accounts yet. Yours could be the first.</p>
   </div>
 </section>
 
