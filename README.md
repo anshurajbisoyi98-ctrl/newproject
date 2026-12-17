@@ -2,7 +2,7 @@
 
 **A weekly budget memo for brands that sell cash on delivery in India.** It works out what Meta ads really earned after returns, then says how much budget to move now and how much should wait.
 
-**Live:** [website and browser demo](https://doorstep-roas.netlify.app)
+**Live:** [the app](https://doorstep-roas-app.onrender.com) and [the website with a browser demo](https://doorstep-roas.netlify.app). The app runs on a free server that sleeps when unused, so the first visit can take about a minute.
 
 ![The memo: move ₹42,000 to ad set B now, ₹18,000 waits](docs/images/memo.png)
 
