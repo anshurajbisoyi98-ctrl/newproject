@@ -1,0 +1,21 @@
+# Deploys the app and its database on Render: New > Blueprint, then choose this repository.
+services:
+  - type: web
+    name: doorstep-roas-app
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r code/requirements.txt
+    # One worker, because uploads are held in its memory
+    startCommand: gunicorn --chdir code --workers 1 --threads 8 --timeout 120 --bind 0.0.0.0:$PORT "memo.web:public_app()"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: DATABASE_URL
+        fromDatabase: {name: doorstep-roas-db, property: connectionString}
+      - key: GROQ_API_KEY
+        sync: false
+databases:
+  - name: doorstep-roas-db
+    plan: free
+    region: singapore

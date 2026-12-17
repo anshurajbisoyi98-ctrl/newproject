@@ -27,8 +27,8 @@
 </div>
 <label for="note">The client's rules, as they wrote them</label>
 <textarea id="note" name="note" rows="4" maxlength="5000" placeholder="Don't put more into anything below 2x on delivered orders">{{ form.note }}</textarea>
-<small class="soft">{% if has_key %}This note and your ad set names go to the model whose API key you set up. Your orders never do.{% else %}No API key is set, so you'll enter the rules yourself on the next page. Nothing leaves this computer.{% endif %}</small>
+<small class="soft">{% if has_key %}This note and your ad set names go to the model whose API key you set up. Your orders never do.{% else %}No API key is set, so you'll enter the rules yourself on the next page.{% if not public %} Nothing leaves this computer.{% endif %}{% endif %}</small>
 <div class="acts"><button>Continue</button></div>
 </form>
-<p class="soft"><small>Files stay in this computer's memory for an hour. Names, phones, emails and addresses are dropped as the file is read.</small></p>
+<p class="soft"><small>{% if public %}Files are sent to this site's server, held in memory for up to an hour and never saved. Delete customer names, phones, emails and addresses before you upload.{% else %}Files stay in this computer's memory for an hour.{% endif %} Names, phones, emails and addresses are dropped as the file is read.</small></p>
 {% endblock %}

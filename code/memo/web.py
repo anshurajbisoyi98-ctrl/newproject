@@ -1,15 +1,18 @@
-"""The local page: upload, confirm the rules, read the memo. Uploads live in memory and are forgotten after an hour."""
+"""The page: upload, confirm the rules, read the memo. Uploads live in memory and are forgotten after an hour."""
 import json
+import os
 import re
 import secrets
+import threading
 import time
+from collections import deque
 from datetime import date
 from fractions import Fraction
 from pathlib import Path
 
 from flask import Flask, Response, abort, redirect, render_template, request, url_for
 
-from agent.llm import BudgetExceeded, Client, ModelError
+from agent.llm import BudgetExceeded, Client, ModelError, load_env
 
 from . import config, notes, record
 from .decide import METRICS, Rules, decide
@@ -17,6 +20,8 @@ from .importer import COLUMNS, FILES, ImportProblem, guess_columns, load_case, l
 
 SAMPLES = Path(__file__).resolve().parents[2] / "samples"
 KEEP_SECONDS, KEEP_CASES, MAX_MB = 3600, 20, 25
+PUBLIC_MB, READS_AN_HOUR = 4, 40  # on a public address: smaller files, and a ceiling on model calls
+BROWSER = "browser"  # the cookie that ties saved memos to one browser
 # The samples work with no key, so the answer a model would give for each note is written here. It is checked as usual.
 NO_RULES = {"limit": None, "caps": [], "no_more_than_double": {"applies": False, "quote": None}, "min_orders": None}
 SAMPLE_RUNS = {
@@ -57,11 +62,36 @@ def snapshot(form):
         raise Wrong("Enter the snapshot date, the day you exported the files.") from None
 
 
-def create_app(client=None):
-    app = Flask(__name__)
-    app.config["MAX_CONTENT_LENGTH"] = MAX_MB * 2 ** 20
+def public_app():
+    """For a web host. It answers only to the names in PUBLIC_HOSTS, or the one Render sets."""
+    names = os.environ.get("PUBLIC_HOSTS", "") + "," + os.environ.get("RENDER_EXTERNAL_HOSTNAME", "")
+    hosts = [h.strip().lower() for h in names.split(",") if h.strip()]
+    if not hosts:
+        raise SystemExit("Set PUBLIC_HOSTS to the address this will be served from.")
+    return create_app(hosts=hosts)
+
+
+def create_app(client=None, saved=None, hosts=()):
+    load_env()
+    if saved is None and os.environ.get("DATABASE_URL"):
+        from .saved import Saved
+        saved = Saved(os.environ["DATABASE_URL"])
+    app, max_mb = Flask(__name__), PUBLIC_MB if hosts else MAX_MB
+    app.config["MAX_CONTENT_LENGTH"] = max_mb * 2 ** 20
     app.config["MAX_FORM_MEMORY_SIZE"] = 2 ** 20
-    store = {}
+    store, lock, reads = {}, threading.Lock(), deque()
+    app.jinja_env.globals |= {"public": bool(hosts), "can_save": bool(saved)}
+    app.jinja_env.filters["day"] = lambda d: record.day(date.fromisoformat(str(d)))
+
+    def may_read():
+        """On a public address, stop strangers using up the model key. The form still works without it."""
+        with lock:
+            while reads and time.time() - reads[0] > 3600:
+                reads.popleft()
+            if hosts and len(reads) >= READS_AN_HOUR:
+                return False
+            reads.append(time.time())
+            return True
 
     def model():
         return client or Client(cap_usd=0.5)
@@ -71,13 +101,13 @@ def create_app(client=None):
         return any(m.available(provider) for provider, _ in notes.READERS)
 
     def keep(item):
-        now = time.time()
-        for key in [k for k, v in store.items() if now - v["at"] > KEEP_SECONDS]:
-            del store[key]
-        while len(store) >= KEEP_CASES:
-            del store[min(store, key=lambda k: store[k]["at"])]
-        key = secrets.token_urlsafe(12)
-        store[key] = {**item, "at": now}
+        now, key = time.time(), secrets.token_urlsafe(12)
+        with lock:
+            for old in [k for k, v in store.items() if now - v["at"] > KEEP_SECONDS]:
+                del store[old]
+            while len(store) >= KEEP_CASES:
+                del store[min(store, key=lambda k: store[k]["at"])]
+            store[key] = {**item, "at": now}
         return key
 
     def fetch(key):
@@ -93,14 +123,14 @@ def create_app(client=None):
         return render_template("start.html", error=error, form=request.form, today=date.today(), has_key=has_key()), code
 
     @app.before_request
-    def local_only():
-        if request.host.rsplit(":", 1)[0] not in ("localhost", "127.0.0.1"):
+    def known_name_only():
+        if request.host.rsplit(":", 1)[0].lower() not in (hosts or ("localhost", "127.0.0.1")):
             abort(403)  # another site's name pointed at this machine
 
     @app.after_request
     def headers(response):
         response.headers["Content-Security-Policy"] = \
-            "default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; form-action 'self'; img-src data:"
+            "default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; form-action 'self'; img-src data:; frame-ancestors 'none'"
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
         return response
@@ -108,10 +138,13 @@ def create_app(client=None):
     @app.errorhandler(413)
     def too_big(_):
         return render_template("problem.html", title="That file is too big",
-                               text=f"The limit is {MAX_MB} MB in all. Export a shorter date range."), 413
+                               text=f"The limit is {max_mb} MB in all. Export a shorter date range."), 413
 
     @app.errorhandler(404)
     def gone(_):
+        if request.path.startswith("/saved"):
+            return render_template("problem.html", title="That memo isn't saved here",
+                                   text="Only the browser that saved a memo can open it, and it may have been deleted."), 404
         return render_template("problem.html", title="This memo is no longer in memory",
                                text="Files are forgotten after an hour or when the tool restarts. Upload them again."), 404
 
@@ -160,6 +193,8 @@ def create_app(client=None):
         item["found"], item["note_problem"] = None, None
         if item["note"]:
             try:
+                if not may_read():
+                    raise ModelError("too many notes this hour")
                 item["found"] = notes.read_note(model(), item["note"], [a.name for a in item["case"].ad_sets.values()],
                                                 item["budget"])
             except (ModelError, BudgetExceeded, KeyError, TypeError):
@@ -253,16 +288,94 @@ def create_app(client=None):
                                platform=record.platform, shown=record.shown, money=record.money, day=record.day,
                                metric=METRICS[plan["metric"]], sample=item["sample"])
 
+    def record_of(item):
+        found = item["found"] or {}
+        quotes = {k: found[k]["quote"] for k in ("limit", "no_more_than_double", "min_orders") if found.get(k)}
+        return record.build(item["case"], item["plan"], item["files"], quotes)
+
     @app.get("/case/<key>/record.json")
     def download(key):
         item = fetch(key)
         if "plan" not in item:
             abort(404)
-        found = item["found"] or {}
-        quotes = {k: found[k]["quote"] for k in ("limit", "no_more_than_double", "min_orders") if found.get(k)}
-        body = json.dumps(record.build(item["case"], item["plan"], item["files"], quotes), ensure_ascii=False, indent=1)
+        body = json.dumps(record_of(item), ensure_ascii=False, indent=1)
         return Response(body, mimetype="application/json", headers={
             "Content-Disposition": f"attachment; filename=memo-{item['case'].as_of}.json"})
+
+    def compare(old, files, as_of):
+        """The memo's orders in later files, as the check page shows them."""
+        case = load_later(files, as_of, old["currency"], old["start"], old["end"], [(r["key"], r["name"]) for r in old["rows"]])
+        return {"old": old, "case": case, "rows": record.check_back(old, case), "shown": record.shown,
+                "money": record.money, "day": record.day, "verdicts": record.VERDICTS,
+                "things": record.THINGS[old["kind"]], "metric": METRICS[old["metric"]]}
+
+    if saved:
+        import psycopg
+
+        def mine(key):
+            return saved.one(request.cookies.get(BROWSER, ""), key) or abort(404)
+
+        def saved_page(key, error=None, code=200):
+            memo = mine(key)
+            later = {r["key"]: {**r, "now": Fraction(r["now"]) if r["now"] else None}
+                     for r in (memo["outcome"] or {}).get("rows", [])}
+            return render_template("saved_memo.html", memo=memo, old=record.read(memo["record"]), later=later, error=error,
+                                   shown=record.shown, money=record.money, verdicts=record.VERDICTS, today=date.today()), code
+
+        @app.errorhandler(psycopg.Error)
+        def no_database(e):
+            app.logger.error("database: %s", type(e).__name__)
+            return render_template("problem.html", title="Saved memos aren't available right now",
+                                   text="Go back and download the record instead. You can check it later from that file."), 503
+
+        @app.post("/case/<key>/save")
+        def save(key):
+            from .saved import MOST, Full
+            item = fetch(key)
+            if "plan" not in item:
+                abort(404)
+            cookie = request.cookies.get(BROWSER) or secrets.token_urlsafe(24)
+            try:
+                new = saved.add(cookie, record.headline(item["case"], item["plan"]), record_of(item), item["sample"])
+            except Full:
+                return render_template("problem.html", title=f"You already have {MOST} saved memos",
+                                       text="Delete one you no longer need, then save this one."), 400
+            answer = redirect(url_for("saved_memo", key=new), 303)
+            answer.set_cookie(BROWSER, cookie, max_age=365 * 86400, httponly=True, samesite="Lax", secure=bool(hosts))
+            return answer
+
+        @app.get("/saved")
+        def saved_list():
+            cookie = request.cookies.get(BROWSER)
+            memos = [{**m, "old": record.read(m["record"])} for m in saved.all(cookie)] if cookie else []
+            return render_template("saved.html", memos=memos)
+
+        @app.get("/saved/<key>")
+        def saved_memo(key):
+            return saved_page(key)
+
+        @app.post("/saved/<key>/check")
+        def check_saved(key):
+            memo = mine(key)
+            try:
+                if request.form.get("sample") and memo["sample"] == "cod":
+                    files, as_of = {"orders": (SAMPLES / "cod/orders.csv").read_bytes(),
+                                    "courier": (SAMPLES / "cod/courier_a_week_later.csv").read_bytes()}, date(2026, 11, 6)
+                else:
+                    files, as_of = uploads("orders", "leads", "courier"), snapshot(request.form)
+                page = compare(record.read(memo["record"]), files, as_of)
+            except (Wrong, ImportProblem, record.RecordProblem) as e:
+                return saved_page(key, str(e), 400)
+            saved.turned_out(request.cookies[BROWSER], key, {"as_of": str(as_of), "rows": [
+                {"key": r["key"], "name": r["name"], "amount": r["amount"], "now": record.num(r["now"]), "met": r["met"],
+                 **{s: r[s] for s in ("delivered", "lost", "pending")}} for r in page["rows"]]})
+            return render_template("check.html", error=None, today=date.today(), form=request.form, saved_key=key, **page)
+
+        @app.post("/saved/<key>/delete")
+        def delete_saved(key):
+            mine(key)
+            saved.delete(request.cookies[BROWSER], key)
+            return redirect(url_for("saved_list"), 303)
 
     @app.route("/check", methods=["GET", "POST"])
     def check():
@@ -277,11 +390,7 @@ def create_app(client=None):
                 old = record.read(json.loads(files.pop("record")))
             except ValueError as e:
                 raise e if isinstance(e, record.RecordProblem) else record.RecordProblem("The memo record isn't a JSON file.")
-            case = load_later(files, snapshot(request.form), old["currency"], old["start"], old["end"],
-                              [(r["key"], r["name"]) for r in old["rows"]])
-            page |= {"old": old, "case": case, "rows": record.check_back(old, case), "shown": record.shown,
-                     "money": record.money, "day": record.day, "verdicts": record.VERDICTS,
-                     "things": record.THINGS[old["kind"]], "metric": METRICS[old["metric"]]}
+            page |= compare(old, files, snapshot(request.form))
         except (Wrong, ImportProblem, record.RecordProblem) as e:
             page["error"] = str(e)
         return render_template("check.html", **page), 400 if page["error"] else 200

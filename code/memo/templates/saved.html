@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Saved memos{% endblock %}
+{% block main %}
+<h1>Your saved memos</h1>
+{% if not memos %}<p>Nothing saved yet. Make a memo, then press <strong>Save this memo</strong>. You can check it here a week later.</p>
+<div class="acts"><a class="btn" href="{{ url_for('start') }}">Make a memo</a></div>{% else %}
+<table class="sum"><thead><tr><th>Memo</th><th>Check again</th><th>How it turned out</th></tr></thead><tbody>
+{% for m in memos %}<tr><td><a href="{{ url_for('saved_memo', key=m.id) }}"><strong>{{ m.headline[0] }}</strong></a><br><small class="soft">Orders as they stood on {{ m.old.snapshot|day }}</small></td>
+<td data-l="Check again">{{ m.record.check_again|day }}</td>
+<td data-l="How it turned out">{% if m.outcome %}{% for r in m.outcome.rows if r.amount %}{{ r.name }}: {{ {none: "not settled", true: "met the limit", false: "missed the limit"}[r.met] }}{% if not loop.last %}<br>{% endif %}{% else %}No money was moved{% endfor %}{% else %}Not checked yet{% endif %}</td></tr>{% endfor %}
+</tbody></table>{% endif %}
+<p class="soft"><small>Only this browser can see these. Clearing its cookies loses them.</small></p>
+{% endblock %}

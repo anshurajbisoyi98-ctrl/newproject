@@ -3,3 +3,5 @@ Flask
 Pillow
 boto3
 botocore[crt]
+psycopg[binary]
+gunicorn

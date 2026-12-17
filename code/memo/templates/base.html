@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}COD budget memo{% endblock %}</title>
+<title>{% block title %}Doorstep ROAS{% endblock %}</title>
 <link rel="icon" href="data:,">
 <style>
 :root{--ink:#1b1f23;--soft:#59636e;--line:#d5dadf;--accent:#0b5d4e;--bad:#9b2c1f}
@@ -35,7 +35,7 @@ ul{padding-left:20px;margin:0 0 12px}li{margin:4px 0}
 </style>
 </head>
 <body>
-<header><strong><a href="{{ url_for('start') }}">COD budget memo</a></strong><a href="{{ url_for('check') }}">Check an old memo</a></header>
+<header><strong><a href="{{ url_for('start') }}">Doorstep ROAS</a></strong><span>{% if can_save %}<a href="{{ url_for('saved_list') }}">Saved memos</a> &nbsp; {% endif %}<a href="{{ url_for('check') }}">Check an old memo</a></span></header>
 <main>{% block main %}{% endblock %}</main>
 <script src="{{ url_for('static', filename='memo.js') }}"></script>
 </body>

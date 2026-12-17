@@ -21,8 +21,8 @@
 <tr class="why"><td colspan="6">{{ reason(case, plan, r) }}{% if r.check %} Check again on {{ day(r.check) }}.{% endif %}{% if r.blended %} <em>These figures use the whole account's loss rate on Meta's own count, so they're a rough estimate.</em>{% endif %}</td></tr>
 {% endfor %}</tbody></table>
 
-<div class="acts"><button type="button" data-print>Print or save as PDF</button><a class="btn plain" href="{{ url_for('download', key=key) }}">Download the record</a><a href="{{ url_for('rules', key=key) }}">Change the rules</a></div>
-<p class="soft screen"><small>Keep the record. Next week, use it under "Check an old memo" to see how these orders turned out. It holds no customer details.</small></p>
+<div class="acts">{% if can_save %}<form method="post" action="{{ url_for('save', key=key) }}"><button>Save this memo</button></form>{% endif %}<button type="button"{% if can_save %} class="plain"{% endif %} data-print>Print or save as PDF</button><a class="btn plain" href="{{ url_for('download', key=key) }}">Download the record</a><a href="{{ url_for('rules', key=key) }}">Change the rules</a></div>
+<p class="soft screen"><small>{% if can_save %}Saving keeps this memo's figures, ad set names and the client's rules, never the orders or your files. {% endif %}Keep the record. Next week, use it under "Check an old memo" to see how these orders turned out. It holds no customer details.</small></p>
 
 {% if rows and rows[0].why == "no_match" %}<h2>So next week's file works</h2>
 <p>Add this to each ad's URL parameters in Ads Manager, and have your store save it on the order as a note attribute:</p>

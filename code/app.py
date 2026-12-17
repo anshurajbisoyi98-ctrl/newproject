@@ -1,4 +1,4 @@
-"""Start the COD budget memo on this computer: python3 code/app.py, then open the address it prints."""
+"""Start Doorstep ROAS on this computer: python3 code/app.py, then open the address it prints."""
 import argparse
 
 from memo.web import create_app

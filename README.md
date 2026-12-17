@@ -1,13 +1,59 @@
-# COD budget memo
+# Doorstep ROAS
 
-For media buyers who run Meta ads for brands that sell cash on delivery (COD). Meta counts a COD order as a sale even when it comes back, so its ROAS looks too high. This tool works out ROAS on delivered orders, counts the orders still in transit at a worst case, and splits the budget you have left:
+**A weekly budget memo for brands that sell cash on delivery in India.** It works out what Meta ads really earned after returns, then says how much budget to move now and how much should wait.
 
-> **Move ₹42,000 to B: Night cream lookalike now.**
-> ₹18,000 waits until 4 November 2026. Check again then with fresh files.
+**Live:** [website and browser demo](https://doorstep-roas.netlify.app)
 
-It runs on your computer and reads files you export. It never connects to an ad account, and you make the change yourself.
+![The memo: move ₹42,000 to ad set B now, ₹18,000 waits](docs/images/memo.png)
 
-## Start
+## The problem
+
+Meta counts a cash-on-delivery (COD) order as a sale even when the parcel comes back, so its return on ad spend (ROAS) looks too high. When the buyer places next week's budget, many orders are still in transit, so nobody knows yet how many will come back.
+
+In the sample, Meta reports 3.10x for one ad set. After returns it will likely be 1.86x, below the client's limit of 2x.
+
+## Startup inspiration
+
+The idea was inspired by **Bigged**, which predicts how Meta ads will perform before they run. It announced a [$1M pre-seed round led by Superset](https://bigged.com/blog/pre-seed) in December 2026. Bigged works before the ad runs. Doorstep ROAS works after the orders come in, when returns decide whether the ad made money.
+
+**Open-source reference:** [mureo](https://github.com/logly/mureo), Apache-2.0, an ad-account tool for AI assistants. We studied how it moves budgets and used none of its code.
+
+The problem, audience, business model and comparison are in [docs/startup-research.md](docs/startup-research.md).
+
+## Features
+
+- **Move now or wait:** an amount for each ad set, the reason, and a date to check again.
+- **Delivered ROAS:** counts parcels that came back, with a worst case for those still in transit.
+- **The client's rules in their own words:** paste a WhatsApp message, Hinglish included. AI fills in the form and you check it.
+- **Every number opens** to show the uploaded rows behind it.
+- **Saved memos:** keep a memo, then check a week later whether it was right.
+
+| Check how it turned out | Change the rules in the browser demo |
+|---|---|
+| ![The same orders a week later](docs/images/later.png) | ![The live demo on the website](docs/images/demo.png) |
+
+## Technology
+
+| Part | What it uses |
+|---|---|
+| App | Python, Flask and server-rendered HTML, with a little JavaScript |
+| Website | HTML, CSS and JavaScript, with a Three.js scene |
+| Database | PostgreSQL, through psycopg |
+| AI | Groq, Gemini or NVIDIA models, with a fixed answer format |
+| Hosting | Render for the app and database, Netlify for the website |
+
+## How the AI is used
+
+A model does one job: it reads the client's message and turns it into rules, such as "nothing below 2x on delivered orders".
+
+1. Only the message and the ad set names are sent, never orders.
+2. The model must return each rule with the exact words it came from.
+3. Code checks every quote and number against the message and drops any rule it can't find there.
+4. The user confirms the rules before anything is worked out.
+
+Plain code then does all the maths and decides the amounts. This is deliberate: when a model got the same files in one prompt, it broke a client's rule in 7 of 40 test cases. This tool broke none.
+
+## Install
 
 You need Python 3.11 or newer.
 
@@ -16,7 +62,11 @@ python3 -m venv .venv && .venv/bin/pip install -r code/requirements.txt
 .venv/bin/python code/app.py
 ```
 
-Open the address it prints and press **Try the COD sample**, then **Make the memo**. No API key is needed. Click any figure to see the uploaded rows behind it. The sample brand and its orders are invented.
+Open the address it prints and press **Try the COD sample**, then **Make the memo**. No API key or database is needed. The sample brand and its orders are invented.
+
+To read notes with AI, copy `.env.example` to `.env` and add a Groq or Gemini key. To save memos, create a PostgreSQL database and set `DATABASE_URL`. The table is made on first use.
+
+**To host it,** choose *New > Blueprint* on Render and select this repository. `render.yaml` sets up the app and database.
 
 ## Use your own files
 
@@ -33,7 +83,7 @@ All files are CSV, in INR or USD. If a column has another name, the tool asks yo
 
 **The client's rules.** Paste their message. With a Groq, Gemini or NVIDIA key in `.env` (see `.env.example`), a model fills in the form, and code drops any rule whose quote or number isn't in the message. Without a key, you fill in the same form. You check the rules either way. Only the message and the ad set names are sent.
 
-**Next week,** upload the record you downloaded under *Check an old memo*, with the same orders exported again, to see how they turned out.
+**Next week,** open the saved memo, or upload its downloaded record under *Check an old memo*, with the same orders exported again. You'll see how they turned out.
 
 ## How it decides
 
@@ -74,7 +124,14 @@ The tool is given each case's rules, while the models read them from the note, s
 - It shows which ad set orders are recorded against. It doesn't prove the ads caused them.
 - It assumes the next rupee performs like the last one.
 - Reading a client's note with a live model has only been tried on seven short invented notes. Check the rules it fills in.
-- Files are held in memory for an hour. Names, phones, emails and addresses are dropped as a file is read.
+- Files are held in memory for up to an hour and never saved. A saved memo keeps its figures, ad set names and the client's quoted rules. Names, phones, emails and addresses are dropped as a file is read.
+
+## Future scope
+
+- Test it on real accounts. This matters most: every result above comes from invented cases.
+- Learn return rates by product, pincode and payment type, once there's enough real data.
+- Connect to Meta, Shopify and courier accounts, so nobody has to export files.
+- Add sign-in, so an agency's team can share saved memos.
 
 ## Checks
 
