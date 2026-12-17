@@ -6,10 +6,10 @@
 {% for o in orders %}<tr><td>{{ o.number }}</td><td>{{ o.placed }}</td>{% if case.kind == "orders" %}<td class="n">{{ money(o.value, case.currency) if o.value is not none else "none" }}</td>{% endif %}<td>{{ {"delivered": things[1], "lost": things[2], "pending": things[3]}[o.status] }}</td><td>{{ o.status_date or "" }}</td><td>{% for f, n in o.rows %}{{ f }} row {{ n }}{{ ", " if not loop.last }}{% endfor %}</td></tr>{% endfor %}</table>{% endif %}
 </details>
 {% endmacro %}
-{% block main %}
-<h1>{{ headline[0] }}</h1>
+{% block head %}<h1>{{ headline[0] }}</h1>
 <p class="lead">{{ headline[1] }}</p>
-<p class="soft"><small>{% if sample %}Sample with invented data. {% endif %}Budget {{ money(plan.budget, case.currency) }}. {{ things[0]|capitalize }} from {{ day(case.start) }} to {{ day(case.end) }}, as they stood on {{ day(case.as_of) }}.{% if plan.limit is not none %} Client's limit: {{ metric }} {{ "at least" if plan.metric == "roas" else "at most" }} {{ shown(plan.metric, plan.limit, case.currency) }}.{% endif %}</small></p>
+<p class="soft"><small>{% if sample %}Sample with invented data. {% endif %}Budget {{ money(plan.budget, case.currency) }}. {{ things[0]|capitalize }} from {{ day(case.start) }} to {{ day(case.end) }}, as they stood on {{ day(case.as_of) }}.{% if plan.limit is not none %} Client's limit: {{ metric }} {{ "at least" if plan.metric == "roas" else "at most" }} {{ shown(plan.metric, plan.limit, case.currency) }}.{% endif %}</small></p>{% endblock %}
+{% block main %}
 
 <table class="sum"><thead><tr><th>Ad set</th><th class="n">{{ "Meta's ROAS" if plan.metric == "roas" else "Meta's cost" }}</th><th class="n">{{ {"roas": "Delivered ROAS", "cost_per_order": "Per delivered order", "cost_per_lead": "Per qualified lead"}[plan.metric] }}</th><th class="n">Worst case</th><th>Verdict</th><th class="n">Amount</th></tr></thead>
 <tbody>{% for r in rows %}{% set i = loop.index %}{% set p = platform(plan, r) %}
@@ -17,7 +17,7 @@
 <td class="n" data-l="Meta says"><a href="#rows-{{ i }}-meta">{{ shown(plan.metric, p, case.currency) if p is not none else "not in export" }}</a></td>
 <td class="n" data-l="{{ metric|capitalize if plan.metric != 'roas' else 'Delivered ROAS' }}">{% if r.results %}<a href="#rows-{{ "unmatched" if r.blended else i ~ "-settled" }}">{{ shown(plan.metric, r.results.estimate, case.currency) }}</a>{% else %}can't tell{% endif %}</td>
 <td class="n" data-l="Worst case">{% if r.results %}<a href="#rows-{{ "unmatched" if r.blended else i ~ "-pending" }}">{{ shown(plan.metric, r.results.worst, case.currency) }}</a>{% else %}can't tell{% endif %}</td>
-<td data-l="Verdict">{{ verdicts[r.verdict] }}</td><td class="n" data-l="Amount">{{ money(r.amount, case.currency) }}</td></tr>
+<td data-l="Verdict"><span class="v {{ r.verdict }}">{{ verdicts[r.verdict] }}</span></td><td class="n" data-l="Amount">{{ money(r.amount, case.currency) }}</td></tr>
 <tr class="why"><td colspan="6">{{ reason(case, plan, r) }}{% if r.check %} Check again on {{ day(r.check) }}.{% endif %}{% if r.blended %} <em>These figures use the whole account's loss rate on Meta's own count, so they're a rough estimate.</em>{% endif %}</td></tr>
 {% endfor %}</tbody></table>
 

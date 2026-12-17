@@ -1,6 +1,7 @@
 """The note reader, the page, the saved record and the check-back. No test calls a real model."""
 import io
 import json
+import re
 import sys
 import threading
 from pathlib import Path
@@ -174,3 +175,19 @@ def test_a_rule_the_note_does_not_support_is_dropped(item):
 
 def test_rupees_are_grouped_the_indian_way():
     assert [money(v, "INR") for v in (900, 18000, 1234567)] == ["₹900", "₹18,000", "₹12,34,567"]
+
+
+def test_the_start_page_shares_the_websites_design():
+    page = create_app(hosts=["localhost"]).test_client()
+    html = page.get("/").get_data(as_text=True)
+    ids = re.findall(r'\bid="([^"]+)"', html)
+    assert len(ids) == len(set(ids))  # the demo's script finds its controls by id
+    for name in ("style.css", "site.js", "scene.js", "demo-data.js"):
+        assert f"/look/{name}" in html and page.get(f"/look/{name}").status_code == 200
+    assert page.get("/look/index.html").status_code == 404
+
+
+def test_only_a_public_address_loads_the_web_font():
+    here, public = create_app().test_client().get("/"), create_app(hosts=["localhost"]).test_client().get("/")
+    assert b"fonts.g" not in here.data and "fonts.g" not in here.headers["Content-Security-Policy"]
+    assert b"fonts.googleapis.com" in public.data and "fonts.gstatic.com" in public.headers["Content-Security-Policy"]

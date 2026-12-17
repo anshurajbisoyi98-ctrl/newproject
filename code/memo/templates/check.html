@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% block head %}{% if old %}<h1>How those {{ things[0] }} turned out</h1>
+<p>The memo was made on {{ day(old.snapshot) }}. This is the same period, {{ day(old.start) }} to {{ day(old.end) }}, as it stood on {{ day(case.as_of) }}.</p>{% else %}<h1>Check an old memo</h1>
+<p>Upload the record you downloaded with the memo, and the same orders exported again. You'll see what the open ones became.</p>{% endif %}{% endblock %}
 {% block main %}
 {% if old %}
-<h1>How those {{ things[0] }} turned out</h1>
-<p>The memo was made on {{ day(old.snapshot) }}. This is the same period, {{ day(old.start) }} to {{ day(old.end) }}, as it stood on {{ day(case.as_of) }}.</p>
 <table class="sum"><thead><tr><th>Ad set</th><th>The memo said</th><th class="n">Estimate then</th><th class="n">Worst case then</th><th class="n">Now</th><th>Result</th></tr></thead><tbody>
 {% for r in rows %}<tr class="top"><td><strong>{{ r.name }}</strong></td><td data-l="The memo said">{{ verdicts[r.verdict] }}{% if r.amount %}, {{ money(r.amount, old.currency) }}{% endif %}</td>
 <td class="n" data-l="Estimate then">{{ shown(old.metric, r.then, old.currency) if r.then is not none else "none" }}</td><td class="n" data-l="Worst case then">{{ shown(old.metric, r.worst, old.currency) if r.worst is not none else "none" }}</td>
@@ -14,8 +15,6 @@
 <p class="note">This shows what happened to the {{ things[0] }} that led to the memo. It doesn't show how the money moved afterwards performed, or that the ads caused the sales.</p>
 <p>{% if saved_key %}<a href="{{ url_for('saved_memo', key=saved_key) }}">Back to the saved memo</a>{% else %}<a href="{{ url_for('check') }}">Check another</a>{% endif %}</p>
 {% else %}
-<h1>Check an old memo</h1>
-<p>Upload the record you downloaded with the memo, and the same orders exported again. You'll see what the open ones became.</p>
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 <form method="post" enctype="multipart/form-data"><div class="two">
 <div><label for="record">Memo record (JSON)</label><input id="record" name="record" type="file" accept=".json,application/json" required></div>

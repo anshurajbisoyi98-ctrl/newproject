@@ -1,13 +1,41 @@
 {% extends "base.html" %}
-{% block main %}
-<h1>How much budget can you move now?</h1>
-<p>Meta counts a cash-on-delivery order as a sale even if it comes back. This works out ROAS on delivered orders, counts the ones in transit at worst case, and splits the budget you have left.</p>
-<div class="acts">
-<form method="post" action="{{ url_for('sample', name='cod') }}"><button>Try the COD sample</button></form>
-<form method="post" action="{{ url_for('sample', name='leads') }}"><button class="plain">Try the lead sample</button></form>
+{% block extra %}{% if not error %}<script src="{{ url_for('static', filename='look.js') }}"></script>{% endif %}{% endblock %}
+{% block kind %}{{ "" if error else "start" }}{% endblock %}
+{% block body %}
+<div class="cloth{{ " band" if error }}">{% include "bar.html" %}
+{% if error %}<div class="wrap head"><h1>How much budget can you move now?</h1></div>{% else %}
+<div class="story" id="story">
+  <div class="track" aria-hidden="true"><div class="stage"><canvas id="scene"></canvas><p id="tip" hidden></p>
+    <div id="tally"><div class="wrap"><p><b id="figure">3.10x</b><span id="says"></span></p><div><div id="ticks"></div><p id="counts"></p></div></div></div></div></div>
+  <section class="chapter hero"><div class="wrap"><div class="say">
+    <h1>Meta says 3.10x. <span>Your doorstep will likely say 1.86x.</span></h1>
+    <p class="lede">Meta counts a cash-on-delivery order as a sale even when it comes back. Upload your exports to see how much budget to move now, and what should wait.</p>
+    <div class="acts"><form method="post" action="{{ url_for('sample', name='cod') }}"><button>Try the COD sample</button></form><a class="quiet" href="#own">Use your own files</a></div>
+    <p class="fine invented">These are 124 orders from one ad set of an invented brand: ₹40,000 spent, ₹1,000 an order. Scroll to see where they end up.</p>
+  </div></div></section>
+  <section class="chapter"><div class="wrap"><div class="say"><h2>48 reached the door.</h2><p>Delivered and paid for. This is the only money you can count today.</p><p class="fine phone">Sample data from an invented brand: 124 orders of ₹1,000, from ₹40,000 of ads.</p></div></div></section>
+  <section class="chapter"><div class="wrap"><div class="say"><h2>32 came back.</h2><p>Meta still counts each one as a ₹1,000 sale. That's ₹32,000 that never arrived.</p></div></div></section>
+  <section class="chapter"><div class="wrap"><div class="say"><h2>Move ₹42,000 now.</h2><p>Ad set B clears the client's 2x even at worst case. ₹18,000 waits until 4 November, as ad set A, shown here, will likely end at 1.86x.</p></div></div></section>
+  <section class="chapter"><div class="wrap"><div class="say"><h2>A week later, ad set B settled at 2.35x.</h2><p>The ₹42,000 went to the one that stayed above 2x. Ad set A settled at 1.85x, close to the 1.86x forecast.</p></div></div></section>
+  <div class="wrap parcels flat">
+    <div class="views" role="group" aria-label="Show this ad set's 124 orders">
+      <button type="button" data-view="meta" aria-pressed="true">What Meta counts</button>
+      <button type="button" data-view="now" aria-pressed="false">By 30 October</button>
+      <button type="button" data-view="later" aria-pressed="false">A week later</button>
+    </div>
+    <div id="field" class="field" aria-hidden="true"></div>
+    <p id="count" class="count" aria-live="polite"></p>
+  </div>
 </div>
+{% endif %}</div>
+<main id="main">
+<section class="wrap own" id="own">
 {% if error %}<p class="error" role="alert">{{ error }} <small>Choose the files again before you send the form.</small></p>{% endif %}
-<h2>Use your own files</h2>
+<div class="cols">
+<div><h2>Use your own files</h2>
+<p>You get delivered ROAS for each ad set, with the orders in transit counted at worst case, and a split of the budget you have left.</p>
+<p class="soft"><small>{% if public %}Files are sent to this site's server, held in memory for up to an hour and never saved. Delete customer names, phones, emails and addresses before you upload.{% else %}Files stay in this computer's memory for an hour.{% endif %} Names, phones, emails and addresses are dropped as the file is read.</small></p>
+<form class="acts" method="post" action="{{ url_for('sample', name='leads') }}"><button class="plain">Try the lead sample</button></form></div>
 <form method="post" action="{{ url_for('begin') }}" enctype="multipart/form-data">
 <div class="two">
 <div><label for="meta">Meta Ads Manager export (CSV)</label><input id="meta" name="meta" type="file" accept=".csv,text/csv" required>
@@ -18,7 +46,7 @@
 <small class="soft">Needed if your orders file doesn't say what was delivered.</small></div>
 <div><label for="leads">Or a leads file (CSV)</label><input id="leads" name="leads" type="file" accept=".csv,text/csv">
 <small class="soft">For lead generation, in place of orders.</small></div>
-<div><label for="budget">Budget left to place</label><input id="budget" name="budget" inputmode="numeric" value="{{ form.budget }}" required></div>
+<div><label for="to_place">Budget left to place</label><input id="to_place" name="budget" inputmode="numeric" value="{{ form.budget }}" required></div>
 <div><label for="days_left">Days it has to last</label><input id="days_left" name="days_left" inputmode="numeric" value="{{ form.days_left or 7 }}" required></div>
 <div><label for="as_of">Snapshot date</label><input id="as_of" name="as_of" type="date" value="{{ form.as_of or today }}" required>
 <small class="soft">The day you exported the files.</small></div>
@@ -30,5 +58,40 @@
 <small class="soft">{% if has_key %}This note and your ad set names go to the model whose API key you set up. Your orders never do.{% else %}No API key is set, so you'll enter the rules yourself on the next page.{% if not public %} Nothing leaves this computer.{% endif %}{% endif %}</small>
 <div class="acts"><button>Continue</button></div>
 </form>
-<p class="soft"><small>{% if public %}Files are sent to this site's server, held in memory for up to an hour and never saved. Delete customer names, phones, emails and addresses before you upload.{% else %}Files stay in this computer's memory for an hour.{% endif %} Names, phones, emails and addresses are dropped as the file is read.</small></p>
-{% endblock %}
+</div></section>
+{% if not error %}
+<section class="night" id="demo"><div class="wrap sheet-wrap">
+  <h2>Change the client's rule. The memo changes with it.</h2>
+  <p class="intro">This is a real calculation on the sample brand's 194 orders, with the same rules the weekly memo uses. To run it on your own orders, <a href="#own">upload your files</a>.</p>
+  <div class="desk">
+    <form id="controls" class="controls">
+      <label for="limit">Nothing below <output id="limitOut">2.00x</output> on delivered orders</label>
+      <input id="limit" type="range" min="1.5" max="2.6" step="0.05" value="2">
+      <label for="budget">Budget left to place <output id="budgetOut">₹60,000</output></label>
+      <input id="budget" type="range" min="10000" max="150000" step="5000" value="60000">
+      <label for="days">Days it has to last <output id="daysOut">7</output></label>
+      <input id="days" type="range" min="3" max="14" step="1" value="7">
+      <label class="tick"><input id="double" type="checkbox" checked> Don't more than double any ad set</label>
+      <button type="reset" class="reset">Back to the client's own rules</button>
+    </form>
+    <article class="memo" aria-live="polite" aria-label="The memo">
+      <p class="top" id="top1"></p>
+      <p class="second" id="top2"></p>
+      <div class="split" aria-hidden="true"><i id="moves"></i></div>
+      <figure id="chart" aria-hidden="true">
+        <div id="lanes"></div>
+        <p id="line"><span></span></p>
+        <div class="scale"><span style="--x:1.5">1.5x</span><span style="--x:2">2x</span><span style="--x:2.5">2.5x</span><span style="--x:3">3x</span></div>
+      </figure>
+      <p class="fine read">The dot is delivered ROAS today, and the bar runs from worst to best case. Drag the red line to change the limit.</p>
+      <table>
+        <thead><tr><th>Ad set</th><th class="n">Meta</th><th class="n">Delivered</th><th class="n">Worst case</th><th>Verdict</th><th class="n">Amount</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="fine">Orders as they stood on 30 October 2026. "Worst case" assumes more of the orders still in transit come back than have so far.</p>
+    </article>
+  </div>
+</div></section>
+{% endif %}</main>
+{% if not error %}{% for name in ("demo-data.js", "site.js", "scene.js") %}<script src="{{ url_for('look', name=name) }}"></script>
+{% endfor %}{% endif %}{% endblock %}

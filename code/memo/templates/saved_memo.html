@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 {% block title %}Saved memo, {{ old.snapshot }}{% endblock %}
-{% block main %}
-<h1>{{ memo.headline[0] }}</h1>
+{% block head %}<h1>{{ memo.headline[0] }}</h1>
 <p class="lead">{{ memo.headline[1] }}</p>
-<p class="soft"><small>{% if memo.sample %}Sample with invented data. {% endif %}Orders from {{ old.start|day }} to {{ old.end|day }}, as they stood on {{ old.snapshot|day }}.{% if old.limit is not none %} Client's limit: {{ shown(old.metric, old.limit, old.currency) }}.{% endif %}</small></p>
+<p class="soft"><small>{% if memo.sample %}Sample with invented data. {% endif %}Orders from {{ old.start|day }} to {{ old.end|day }}, as they stood on {{ old.snapshot|day }}.{% if old.limit is not none %} Client's limit: {{ shown(old.metric, old.limit, old.currency) }}.{% endif %}</small></p>{% endblock %}
+{% block main %}
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 <table class="sum"><thead><tr><th>Ad set</th><th class="n">Estimate</th><th class="n">Worst case</th><th>Verdict</th><th class="n">Amount</th>{% if memo.outcome %}<th class="n">On {{ memo.outcome.as_of|day }}</th>{% endif %}</tr></thead><tbody>
 {% for r in old.rows %}{% set now = later.get(r.key) %}<tr class="top"><td><strong>{{ r.name }}</strong></td>
 <td class="n" data-l="Estimate">{{ shown(old.metric, r.then, old.currency) }}</td><td class="n" data-l="Worst case">{{ shown(old.metric, r.worst, old.currency) }}</td>
-<td data-l="Verdict">{{ verdicts[r.verdict] }}</td><td class="n" data-l="Amount">{{ money(r.amount, old.currency) }}</td>
+<td data-l="Verdict"><span class="v {{ r.verdict }}">{{ verdicts[r.verdict] }}</span></td><td class="n" data-l="Amount">{{ money(r.amount, old.currency) }}</td>
 {% if memo.outcome %}<td class="n" data-l="Later">{{ shown(old.metric, now.now, old.currency) if now else "can't tell" }}{% if now and now.met is not none %}, {{ "met" if now.met else "missed" }}{% endif %}</td>{% endif %}</tr>
 <tr class="why"><td colspan="6">{{ memo.record.ad_sets[loop.index0].why }}</td></tr>{% endfor %}</tbody></table>
 

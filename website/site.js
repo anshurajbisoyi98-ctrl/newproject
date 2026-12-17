@@ -87,9 +87,9 @@ setTimeout(() => touched || view("now"), 1400);
 // Test results: 100 parcels for every ₹100 moved
 document.querySelectorAll(".load").forEach(e => { e.innerHTML = Array.from({ length: 100 }, (_, i) => `<i${i < +e.dataset.bad ? ' class="r"' : ""}></i>`).join(""); });
 
-// The form goes to Netlify, which hosts this page
+// The form goes to Netlify, which hosts the website. The app has no such form.
 const form = $("join");
-form.addEventListener("submit", async e => {
+if (form) form.addEventListener("submit", async e => {
   e.preventDefault();
   const button = $("send"), status = $("status");
   button.disabled = true; button.textContent = "Sending";

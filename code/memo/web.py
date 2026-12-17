@@ -10,7 +10,7 @@ from datetime import date
 from fractions import Fraction
 from pathlib import Path
 
-from flask import Flask, Response, abort, redirect, render_template, request, url_for
+from flask import Flask, Response, abort, redirect, render_template, request, send_from_directory, url_for
 
 from agent.llm import BudgetExceeded, Client, ModelError, load_env
 
@@ -18,7 +18,9 @@ from . import config, notes, record
 from .decide import METRICS, Rules, decide
 from .importer import COLUMNS, FILES, ImportProblem, guess_columns, load_case, load_later, read_table
 
-SAMPLES = Path(__file__).resolve().parents[2] / "samples"
+ROOT = Path(__file__).resolve().parents[2]
+SAMPLES = ROOT / "samples"
+LOOK = ("style.css", "site.js", "scene.js", "demo-data.js")  # the website's files, which the app shares
 KEEP_SECONDS, KEEP_CASES, MAX_MB = 3600, 20, 25
 PUBLIC_MB, READS_AN_HOUR = 4, 40  # on a public address: smaller files, and a ceiling on model calls
 BROWSER = "browser"  # the cookie that ties saved memos to one browser
@@ -130,10 +132,17 @@ def create_app(client=None, saved=None, hosts=()):
     @app.after_request
     def headers(response):
         response.headers["Content-Security-Policy"] = \
-            "default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; form-action 'self'; img-src data:; frame-ancestors 'none'"
-        response.headers["Cache-Control"] = "no-store"
+            "default-src 'none'; style-src 'self' 'unsafe-inline'" + (" https://fonts.googleapis.com; font-src https://fonts.gstatic.com"
+            if hosts else "") + "; script-src 'self'; form-action 'self'; img-src data:; frame-ancestors 'none'"
+        response.headers["Cache-Control"] = "no-cache" if request.endpoint in ("look", "static") else "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
         return response
+
+    @app.get("/look/<name>")
+    def look(name):
+        if name not in LOOK:
+            abort(404)
+        return send_from_directory(ROOT / "website", name)
 
     @app.errorhandler(413)
     def too_big(_):

@@ -124,8 +124,8 @@ footer{display:flex;justify-content:space-between;padding-block:26px;color:var(-
   .views{justify-content:space-between;gap:4px 12px}.views button{font-size:16px}
   nav a:nth-child(n+2){display:none}
   .field{grid-template-columns:repeat(16,1fr)}
-  thead{position:absolute;display:block;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-  table,tbody,tr,td{display:block}td{padding:1px 0}.memo td.n{text-align:left}
+  :where(.memo) thead{position:absolute;display:block;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  :where(.memo) :is(table,tbody,tr,td){display:block}:where(.memo) td{padding:1px 0}.memo td.n{text-align:left}
   .row{padding-top:14px}.row td:first-child{font-size:19px}
   td[data-l]::before{content:attr(data-l) ": ";color:var(--soft)}
 }

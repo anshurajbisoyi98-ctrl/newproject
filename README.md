@@ -4,6 +4,8 @@
 
 **Live:** [the app](https://app.doorsteproas.dev), [my portfolio](https://doorsteproas.dev) and [the website with a browser demo](https://doorstep-roas.netlify.app). The app runs on a free server that sleeps when unused, so the first visit can take about a minute.
 
+![The app's opening page, with the 3D doorstep scene](docs/images/app.png)
+
 ![The memo: move ₹42,000 to ad set B now, ₹18,000 waits](docs/images/memo.png)
 
 ## The problem
@@ -36,7 +38,7 @@ The problem, audience, business model and comparison are in [docs/startup-resear
 
 | Part | What it uses |
 |---|---|
-| App | Python, Flask and server-rendered HTML, with a little JavaScript |
+| App | Python, Flask and server-rendered HTML, sharing the website's styles and 3D scene |
 | Website | HTML, CSS and JavaScript, with a Three.js scene |
 | Database | PostgreSQL, through psycopg |
 | AI | Groq, Gemini or NVIDIA models, with a fixed answer format |

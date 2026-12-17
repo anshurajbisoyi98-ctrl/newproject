@@ -1,8 +1,8 @@
 {% extends "base.html" %}
+{% block head %}<h1>Check the columns</h1>{% endblock %}
 {% block main %}
-<h1>Check the columns</h1>
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-<p>Choose which column in each file holds each thing. If the problem is in the data, fix the file and <a href="{{ url_for('start') }}">upload it again</a>.</p>
+<p>Choose which column in each file holds each thing. If the problem is in the data, fix the file and <a href="{{ url_for('start') }}#own">upload it again</a>.</p>
 <form method="post" action="{{ url_for('choose', key=key) }}">
 {% for kind, title, roles, headers in tables %}
 <h2>{{ title[0]|upper }}{{ title[1:] }}</h2>

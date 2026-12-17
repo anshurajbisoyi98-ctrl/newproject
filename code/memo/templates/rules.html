@@ -1,7 +1,7 @@
 {% extends "base.html" %}
+{% block head %}<h1>Check what was read</h1>
+<p>{{ case.orders|length }} {{ noun }} from {{ day(case.start) }} to {{ day(case.end) }}, as they stood on {{ day(case.as_of) }}. Budget left: {{ money(item.budget, case.currency) }} for {{ item.days_left }} days.</p>{% endblock %}
 {% block main %}
-<h1>Check what was read</h1>
-<p>{{ case.orders|length }} {{ noun }} from {{ day(case.start) }} to {{ day(case.end) }}, as they stood on {{ day(case.as_of) }}. Budget left: {{ money(item.budget, case.currency) }} for {{ item.days_left }} days.</p>
 {% for w in case.warnings %}<p class="note">{{ w }}</p>{% endfor %}
 {% if case.unknown_statuses %}<p class="note">These statuses are new to this tool, so their {{ noun }} count as still open: {% for text, n in case.unknown_statuses %}"{{ text }}" ({{ n }}){{ ", " if not loop.last }}{% endfor %}.</p>{% endif %}
 <table><thead><tr><th>Ad set</th><th class="n">Meta reports</th><th class="n">Found in your file</th></tr></thead>
